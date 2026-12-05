@@ -28,11 +28,10 @@ Load the relevant one before working in that area:
 9. **Build**: R8 + resource shrinking for release, Baseline Profiles, configuration cache on.
 
 ## Before declaring work done
-Today (only the pure-Kotlin `:core:obd` module exists):
 ```
-./gradlew spotlessCheck :core:obd:test
+./gradlew spotlessCheck detekt lint testDebugUnitTest :core:obd:test
 ```
-Once `:app` exists, the gate becomes `./gradlew spotlessCheck detekt lint testDebugUnitTest`. All must pass. Note anything not verified on a device/emulator.
+All must pass (lint with zero findings). Note anything not verified on a device/emulator.
 
 ## Environment notes
 - JDK: Android Studio's bundled JBR (`C:\Program Files\Android\Android Studio\jbr`); set `JAVA_HOME` to it.
