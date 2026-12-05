@@ -63,4 +63,10 @@ object Pids {
 
     /** `0100`, `0120`, `0140`, ... */
     fun supportedPidsCommand(base: Int): String = fmt("01%02X", base)
+
+    /** Mode 02 request for [pid] of freeze frame [frame]: `020C00` is engine speed in frame 0. */
+    fun freezeFrameCommand(
+        pid: Int,
+        frame: Int = 0,
+    ): String = fmt("02%02X%02X", pid, frame)
 }

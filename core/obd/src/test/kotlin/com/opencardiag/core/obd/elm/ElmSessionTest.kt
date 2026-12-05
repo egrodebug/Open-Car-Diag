@@ -69,6 +69,54 @@ class ElmSessionTest {
             assertThat(session.send("010C")).isEqualTo(ElmResponse.Timeout)
             assertThat(session.send("010D")).isEqualTo(ElmResponse.Ok(listOf("41 0D 3C")))
         }
+
+    @Test
+    fun `traffic listener sees every exchange, timeouts and swallowed late answers`() =
+        runTest {
+            val transport =
+                DelayedTransport(
+                    backgroundScope,
+                    mapOf(
+                        "010C" to (3.seconds to "41 0C 1A F8"),
+                        "010D" to (0.seconds to "41 0D 3C"),
+                    ),
+                )
+            val events = mutableListOf<ElmTraffic>()
+            val session = ElmSession(transport, defaultTimeout = 2.seconds, listener = events::add)
+
+            session.send("010C")
+            session.send("010D")
+
+            assertThat(events)
+                .containsExactly(
+                    ElmTraffic.Sent("010C"),
+                    ElmTraffic.TimedOut("010C", ""),
+                    ElmTraffic.LateAnswer("010C", "41 0C 1A F8\r\r"),
+                    ElmTraffic.Sent("010D"),
+                    ElmTraffic.Received("010D", "41 0D 3C\r\r"),
+                ).inOrder()
+        }
+
+    @Test
+    fun `traffic listener sees a late answer that never completed`() =
+        runTest {
+            val transport = ScriptedTransportWithLoss(lost = setOf("010C")) { "41 0D 3C" }
+            val events = mutableListOf<ElmTraffic>()
+            val session =
+                ElmSession(transport, defaultTimeout = 2.seconds, resyncTimeout = 1.seconds, listener = events::add)
+
+            session.send("010C")
+            session.send("010D")
+
+            assertThat(events)
+                .containsExactly(
+                    ElmTraffic.Sent("010C"),
+                    ElmTraffic.TimedOut("010C", ""),
+                    ElmTraffic.Discarded("010C", ""),
+                    ElmTraffic.Sent("010D"),
+                    ElmTraffic.Received("010D", "41 0D 3C\r\r"),
+                ).inOrder()
+        }
 }
 
 /** Drops the answers of [lost] commands entirely, as when a Bluetooth packet is lost. */

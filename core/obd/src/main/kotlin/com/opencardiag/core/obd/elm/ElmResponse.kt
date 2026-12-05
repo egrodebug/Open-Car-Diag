@@ -34,6 +34,7 @@ enum class ElmErrorKind {
 /** Pure parser for the text the adapter sends before its `>` prompt. */
 object ElmResponseParser {
     private const val SEARCHING = "SEARCHING..."
+    private const val NO_DATA = "NO DATA"
     private const val BUS_INIT_PREFIX = "BUS INIT:"
 
     private val errorPrefixes: List<Pair<String, ElmErrorKind>> =
@@ -88,18 +89,26 @@ object ElmResponseParser {
             }
         }
 
-        val filtered = content.filter { it.isNotEmpty() }
-        if (filtered.isEmpty()) return ElmResponse.NoData
+        return classify(content.filter { it.isNotEmpty() })
+    }
 
-        if (filtered.all { it == "NO DATA" }) return ElmResponse.NoData
-        if (filtered.all { it == "?" }) return ElmResponse.UnknownCommand
+    private fun classify(lines: List<String>): ElmResponse {
+        val error =
+            lines.firstNotNullOfOrNull { line ->
+                errorPrefixes
+                    .firstOrNull { (prefix, _) ->
+                        line.startsWith(prefix)
+                    }?.let { ElmResponse.Error(it.second, line) }
+            }
+        return when {
+            lines.isEmpty() || lines.all { it == NO_DATA } -> ElmResponse.NoData
 
-        for (line in filtered) {
-            val kind = errorPrefixes.firstOrNull { (prefix, _) -> line.startsWith(prefix) }?.second
-            if (kind != null) return ElmResponse.Error(kind, line)
+            lines.all { it == "?" } -> ElmResponse.UnknownCommand
+
+            error != null -> error
+
+            // Some adapters report NO DATA from one ECU while another ECU answers; keep only real data.
+            else -> ElmResponse.Ok(lines.filter { it != NO_DATA })
         }
-
-        // Some adapters report NO DATA from one ECU while another ECU answers; keep only real data.
-        return ElmResponse.Ok(filtered.filter { it != "NO DATA" })
     }
 }

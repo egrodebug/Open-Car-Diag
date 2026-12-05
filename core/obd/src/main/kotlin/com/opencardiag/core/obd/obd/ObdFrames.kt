@@ -43,11 +43,16 @@ object ObdFrames {
         val compact = text.filterNot { it.isWhitespace() }
         if (compact.isEmpty() || compact.length % 2 != 0) return null
         if (!compact.all { it in '0'..'9' || it in 'A'..'F' || it in 'a'..'f' }) return null
-        return ByteArray(compact.length / 2) { i -> compact.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+        return ByteArray(compact.length / 2) { i -> compact.substring(i * 2, i * 2 + 2).toInt(HEX_RADIX).toByte() }
     }
+
+    private const val HEX_RADIX = 16
 }
 
-internal fun Byte.u(): Int = toInt() and 0xFF
+private const val BYTE_MASK = 0xFF
+
+/** Unsigned value of a byte (Kotlin bytes are signed). */
+internal fun Byte.u(): Int = toInt() and BYTE_MASK
 
 /**
  * Locale-independent formatting. Plain `String.format` uses the device locale, which writes Persian digits on a

@@ -18,31 +18,43 @@ class ElmSession(
     private val transport: ObdTransport,
     private val defaultTimeout: Duration = DEFAULT_TIMEOUT,
     private val resyncTimeout: Duration = RESYNC_TIMEOUT,
+    private val listener: ElmTrafficListener? = null,
 ) {
     private val mutex = Mutex()
     private val buffer = StringBuilder()
 
-    /** True after a timeout: the adapter may still send that late answer, which must not be taken for the next one. */
-    private var awaitingLateAnswer = false
+    /** The command that timed out: its late answer must not be taken for the next one. */
+    private var awaitingLateAnswer: String? = null
 
     suspend fun send(
         command: String,
         timeout: Duration = defaultTimeout,
     ): ElmResponse =
         mutex.withLock {
-            if (awaitingLateAnswer) {
-                // Swallow the late answer (up to its prompt); if it never comes, start from a clean buffer.
-                withTimeoutOrNull(resyncTimeout) { readUntilPrompt() } ?: buffer.clear()
-                awaitingLateAnswer = false
-            }
+            awaitingLateAnswer?.let { resync(it) }
             transport.write("$command\r".toByteArray(Charsets.US_ASCII))
+            listener?.onTraffic(ElmTraffic.Sent(command))
             val raw = withTimeoutOrNull(timeout) { readUntilPrompt() }
             if (raw == null) {
-                awaitingLateAnswer = true
+                awaitingLateAnswer = command
+                listener?.onTraffic(ElmTraffic.TimedOut(command, buffer.toString()))
                 return@withLock ElmResponse.Timeout
             }
+            listener?.onTraffic(ElmTraffic.Received(command, raw))
             ElmResponseParser.parse(raw, command)
         }
+
+    /** Swallows the late answer (up to its prompt); if it never comes, starts from a clean buffer. */
+    private suspend fun resync(lateCommand: String) {
+        val late = withTimeoutOrNull(resyncTimeout) { readUntilPrompt() }
+        if (late != null) {
+            listener?.onTraffic(ElmTraffic.LateAnswer(lateCommand, late))
+        } else {
+            listener?.onTraffic(ElmTraffic.Discarded(lateCommand, buffer.toString()))
+            buffer.clear()
+        }
+        awaitingLateAnswer = null
+    }
 
     private suspend fun readUntilPrompt(): String {
         while (true) {
