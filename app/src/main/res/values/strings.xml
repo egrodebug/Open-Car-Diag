@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دیاگ باز خودرو</string>
+
+    <!-- Connect screen -->
+    <string name="connect_title">اتصال به خودرو</string>
+    <string name="driving_warning">هنگام رانندگی با برنامه کار نکنید. اول خودرو را در جای امن متوقف کنید.</string>
+    <string name="demo_mode">حالت نمایشی</string>
+    <string name="demo_mode_desc">یک خودروی شبیه‌سازی‌شده، برای آشنایی با برنامه بدون آداپتور</string>
+    <string name="paired_adapters">آداپتورهای جفت‌شده</string>
+    <string name="no_paired_adapters">هیچ دستگاه بلوتوث جفت‌شده‌ای پیدا نشد. اول آداپتور ELM327 را در تنظیمات بلوتوث گوشی جفت کنید (رمز معمولاً 1234 یا 0000).</string>
+    <string name="bluetooth_permission_needed">برای اتصال به آداپتور، اجازه‌ی دسترسی به «دستگاه‌های نزدیک» لازم است.</string>
+    <string name="grant_permission">اجازه دادن</string>
+    <string name="bluetooth_off">بلوتوث گوشی خاموش است. آن را روشن کنید و «تازه‌سازی» را بزنید.</string>
+    <string name="bluetooth_unavailable">این گوشی بلوتوث ندارد. فقط حالت نمایشی در دسترس است.</string>
+    <string name="refresh">تازه‌سازی</string>
+    <string name="ecu_choice_label">نوع ECU خودرو</string>
+    <string name="ecu_choice_auto">تشخیص خودکار</string>
+    <string name="ecu_choice_hint">اگر تشخیص خودکار کار نکرد، ECU خودرو را انتخاب کنید. اطلاعات این فهرست هنوز روی خودروی واقعی تأیید نشده است.</string>
+    <string name="connect">اتصال</string>
+    <string name="retry">تلاش دوباره</string>
+    <string name="cancel">انصراف</string>
+
+    <!-- Connection progress and errors -->
+    <string name="step_adapter">در حال اتصال به آداپتور…</string>
+    <string name="step_init">در حال راه‌اندازی آداپتور…</string>
+    <string name="step_search">در حال جست‌وجوی ECU و پروتکل… ممکن است تا یک دقیقه طول بکشد.</string>
+    <string name="error_bluetooth">اتصال بلوتوث برقرار نشد. مطمئن شوید آداپتور به خودرو وصل و روشن است و گوشی نزدیک آن است.</string>
+    <string name="error_adapter_no_answer">آداپتور جواب نداد. آن را از سوکت جدا و دوباره وصل کنید.</string>
+    <string name="error_no_ecu">خودرو جواب نداد. سوئیچ را باز کنید و دوباره امتحان کنید. اگر باز هم وصل نشد، نوع ECU را دستی انتخاب کنید.</string>
+    <string name="error_link_lost">ارتباط با آداپتور قطع شد.</string>
+
+    <!-- Connected -->
+    <string name="status_connected">متصل به %1$s</string>
+    <string name="status_protocol">پروتکل: %1$s</string>
+    <string name="demo_adapter_name">خودروی نمایشی</string>
+    <string name="disconnect">قطع اتصال</string>
+    <string name="tab_live">داده‌ی زنده</string>
+    <string name="tab_dtc">کدهای خطا</string>
+
+    <!-- Live data -->
+    <string name="value_unknown">—</string>
+    <string name="live_none_supported">این خودرو هیچ‌کدام از پارامترهای زنده‌ی استاندارد را گزارش نمی‌دهد. ECUهای قدیمی بعضی خودروهای ایرانی فقط پروتکل اختصاصی دارند.</string>
+    <string name="pid_engine_load">بار موتور</string>
+    <string name="pid_coolant_temp">دمای آب موتور</string>
+    <string name="pid_stft_b1">تصحیح کوتاه‌مدت سوخت</string>
+    <string name="pid_ltft_b1">تصحیح بلندمدت سوخت</string>
+    <string name="pid_intake_map">فشار منیفولد</string>
+    <string name="pid_engine_rpm">دور موتور</string>
+    <string name="pid_vehicle_speed">سرعت</string>
+    <string name="pid_timing_advance">آوانس جرقه</string>
+    <string name="pid_intake_air_temp">دمای هوای ورودی</string>
+    <string name="pid_maf">جریان هوای ورودی</string>
+    <string name="pid_throttle">دریچه‌ی گاز</string>
+    <string name="pid_o2_b1s1">سنسور اکسیژن</string>
+    <string name="pid_run_time">زمان روشن بودن موتور</string>
+    <string name="pid_fuel_level">سطح سوخت</string>
+    <string name="pid_barometric">فشار هوا</string>
+    <string name="pid_module_voltage">ولتاژ</string>
+    <string name="pid_ambient_temp">دمای هوای بیرون</string>
+    <string name="pid_oil_temp">دمای روغن</string>
+    <string name="unit_rpm">دور در دقیقه</string>
+    <string name="unit_kmh">کیلومتر بر ساعت</string>
+    <string name="unit_celsius">درجه‌ی سانتی‌گراد</string>
+    <string name="unit_percent">درصد</string>
+    <string name="unit_kpa">کیلوپاسکال</string>
+    <string name="unit_volt">ولت</string>
+    <string name="unit_gs">گرم بر ثانیه</string>
+    <string name="unit_seconds">ثانیه</string>
+    <string name="unit_degree">درجه</string>
+
+    <!-- Trouble codes -->
+    <string name="read_codes">خواندن کدهای خطا</string>
+    <string name="reading">در حال خواندن…</string>
+    <string name="no_stored_codes">هیچ کد خطای ذخیره‌شده‌ای نیست.</string>
+    <string name="stored_codes">کدهای خطای ذخیره‌شده</string>
+    <string name="pending_codes">کدهای در انتظار (هنوز قطعی نشده)</string>
+    <string name="mil_on">چراغ چک روشن است</string>
+    <string name="mil_off">چراغ چک خاموش است</string>
+    <string name="vin_label">شماره‌ی شاسی (VIN)</string>
+    <string name="not_available">در دسترس نیست</string>
+    <string name="read_failed">خواندن انجام نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="dtc_unknown_description">توضیحی برای این کد در برنامه نیست.</string>
+    <string name="dtc_manufacturer_specific">کد اختصاصی سازنده؛ معنی آن به مدل خودرو و ECU بستگی دارد.</string>
+    <string name="dtc_system_p">موتور و گیربکس</string>
+    <string name="dtc_system_c">شاسی</string>
+    <string name="dtc_system_b">بدنه</string>
+    <string name="dtc_system_u">شبکه‌ی ارتباطی</string>
+    <string name="clear_codes">پاک کردن کدها</string>
+    <string name="clear_dialog_title">کدهای خطا پاک شوند؟</string>
+    <string name="clear_dialog_message">با پاک کردن کدها، چراغ چک خاموش می‌شود و اطلاعات لحظه‌ی بروز خطا (freeze frame) و وضعیت آمادگی سیستم‌ها (readiness) هم پاک می‌شود. اگر علت خطا برطرف نشده باشد، خطا دوباره برمی‌گردد. این کار را با سوئیچ باز و موتور خاموش انجام دهید.</string>
+    <string name="clear_confirm">پاک شود</string>
+    <string name="codes_cleared">کدهای خطا پاک شدند.</string>
+    <string name="clear_failed">پاک کردن کدها انجام نشد.</string>
+    <string name="clear_not_supported">این خودرو فرمان پاک کردن کدها را نپذیرفت.</string>
+
+    <!-- Raw adapter log -->
+    <string name="share_log">ارسال لاگ خام آداپتور</string>
+    <string name="share_last_log">ارسال لاگ خام آخرین اتصال</string>
+    <string name="log_save_failed">ذخیره‌ی لاگ ممکن نشد.</string>
+
+    <!-- Freeze frame -->
+    <string name="freeze_frame_title">شرایط موتور هنگام ثبت خطا (فریز فریم)</string>
+    <string name="freeze_frame_cause">ثبت‌شده همراه کد %1$s</string>
+    <string name="freeze_frame_hint">این مقدارها را ECU در لحظه‌ی ثبت خطا ذخیره کرده است و با پاک کردن کدها پاک می‌شوند.</string>
+    <string name="freeze_frame_no_values">ECU مقداری همراه این فریز فریم گزارش نکرد.</string>
+
+    <!-- Live chart -->
+    <string name="live_open_chart">نمایش نمودار</string>
+    <string name="chart_min">کمینه: %1$s</string>
+    <string name="chart_max">بیشینه: %1$s</string>
+    <string name="chart_waiting">در حال جمع‌آوری داده…</string>
+    <string name="chart_window">%1$s ثانیه‌ی اخیر؛ جدیدترین مقدار در سمت راست نمودار است.</string>
+    <string name="chart_description">نمودار %1$s. اکنون %2$s، کمینه %3$s، بیشینه %4$s %5$s</string>
+
+    <!-- Dashboard editor -->
+    <string name="live_edit_tiles">ویرایش کاشی‌ها</string>
+    <string name="live_all_hidden">همه‌ی کاشی‌ها پنهان شده‌اند. با «ویرایش کاشی‌ها» آن‌ها را برگردانید.</string>
+    <string name="tile_editor_title">کاشی‌های داشبورد</string>
+    <string name="tile_editor_hint">مقدارهای پنهان از خودرو خوانده نمی‌شوند، پس بقیه سریع‌تر به‌روز می‌شوند.</string>
+    <string name="tile_move_up">بالا بردن %1$s</string>
+    <string name="tile_move_down">پایین بردن %1$s</string>
+    <string name="tile_reset">بازگشت به پیش‌فرض</string>
+    <string name="done">تمام</string>
+
+    <!-- OBD port guide -->
+    <string name="port_guide_open">سوکت OBD خودرو کجاست؟</string>
+    <string name="port_guide_title">محل سوکت OBD</string>
+    <string name="back">بازگشت</string>
+    <string name="port_guide_general">سوکت OBD یک فیش ۱۶ پین ذوزنقه‌ای است. در بیشتر خودروها زیر داشبورد سمت راننده و نزدیک فرمان قرار دارد؛ گاهی پشت یک درپوش پلاستیکی یا داخل جعبه‌ی فیوز. آداپتور را با سوئیچ بسته وصل کنید، بعد سوئیچ را باز کنید.</string>
+    <string name="port_guide_disclaimer">این فهرست از منابع عمومی جمع شده و برای همه‌ی مدل‌ها و سال‌ها تأیید نشده است.</string>
+    <string name="port_vehicles_samand">سمند (۱۳۸۲ به بعد)</string>
+    <string name="port_location_samand">پشت درپوش، سمت چپ فرمان</string>
+    <string name="port_vehicles_dena_plus">دنا پلاس</string>
+    <string name="port_location_dena_plus">سمت چپ پدال‌ها</string>
+    <string name="port_vehicles_206_rana">پژو ۲۰۶، رانا</string>
+    <string name="port_location_206_rana">زیر فرمان، داخل جعبه‌ی فیوز و BSI</string>
+    <string name="port_vehicles_pride_tiba">پراید، تیبا</string>
+    <string name="port_location_pride_tiba">بسته به مدل: کنار پای چپ راننده یا زیر کاپوت</string>
+    <string name="port_vehicles_405_pars">پژو ۴۰۵، پارس</string>
+    <string name="port_location_405_pars">پیدا نشد؛ زیر داشبورد سمت راننده و جعبه‌ی فیوز را بگردید.</string>
+    <string name="port_confidence_sourced">از منبع معتبر</string>
+    <string name="port_confidence_reported">گزارش کاربران؛ تأیید نشده</string>
+    <string name="port_confidence_unknown">اطلاعاتی پیدا نشد</string>
+
+    <!-- Vehicles of each ECU profile (see core/obd IranianEcuCatalog) -->
+    <string name="ecu_vehicles_bosch_m797">پراید، تیبا، زامیاد</string>
+    <string name="ecu_vehicles_siemens_c1x">پراید، تیبا</string>
+    <string name="ecu_vehicles_siemens_cr3">رانا، سمند، سورن، پراید، تیبا، ساینا (منابع متناقض)</string>
+    <string name="ecu_vehicles_bosch_me744">پژو ۴۰۵، پارس، سمند، پژو ۲۰۶</string>
+    <string name="ecu_vehicles_bosch_me749">سمند، سورن، پارس، پژو ۲۰۶</string>
+    <string name="ecu_vehicles_siemens_c1x_ef7">سمند EF7، پارس، پژو ۴۰۵</string>
+    <string name="ecu_vehicles_sagem_s2000">پژو ۴۰۵، پارس، سمند XU7، پژو ۲۰۶</string>
+    <string name="ecu_vehicles_sagem_sl96">پیکان، پژو RD، پارس، پژو ۴۰۵، سمند XU7</string>
+    <string name="ecu_vehicles_bosch_me17">دنا پلاس، پژو ۲۰۷، سمند EF7 توربو (منابع متناقض)</string>
+    <string name="ecu_vehicles_ezu">دنا، سورن پلاس، تارا</string>
+    <string name="ecu_vehicles_valeo_j3x">پژو ۲۰۶ SD، پژو ۲۰۷، پژو ۴۰۵ TU5</string>
+</resources>

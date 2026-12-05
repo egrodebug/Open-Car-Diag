@@ -1,0 +1,400 @@
+package com.opencardiag.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.opencardiag.core.obd.ObdClient
+import com.opencardiag.core.obd.ObdResult
+import com.opencardiag.core.obd.elm.ElmResponse
+import com.opencardiag.core.obd.elm.ElmSession
+import com.opencardiag.core.obd.log.TrafficLog
+import com.opencardiag.core.obd.obd.DtcKind
+import com.opencardiag.core.obd.obd.PidDefinition
+import com.opencardiag.core.obd.obd.Pids
+import com.opencardiag.core.obd.transport.ObdTransport
+import com.opencardiag.core.obd.transport.TransportClosedException
+import com.opencardiag.core.obd.vehicle.IranianEcuCatalog
+import com.opencardiag.core.obd.vehicle.ProtocolAttempt
+import com.opencardiag.data.ConnectionSource
+import com.opencardiag.data.DashboardLayout
+import com.opencardiag.data.DashboardSettings
+import com.opencardiag.data.LogStore
+import com.opencardiag.data.TransportFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+/**
+ * Owns the single adapter connection and drives the connect, live-data and trouble-code screens.
+ *
+ * @param externalScope application-lifetime scope, used only to close the link after this ViewModel is cleared.
+ * @param clock monotonic milliseconds, for the live chart's time axis.
+ */
+class MainViewModel(
+    private val transportFactory: TransportFactory,
+    private val dashboardSettings: DashboardSettings,
+    private val logStore: LogStore,
+    private val externalScope: CoroutineScope,
+    private val clock: () -> Long,
+) : ViewModel() {
+    private val state = MutableStateFlow(MainUiState(availability = transportFactory.availability()))
+    val uiState: StateFlow<MainUiState> = state.asStateFlow()
+
+    private var transport: ObdTransport? = null
+    private var client: ObdClient? = null
+
+    /** Dashboard values this car supports, in default order. */
+    private var supportedPids: List<PidDefinition> = emptyList()
+
+    /** The values shown on the dashboard, in the user's order. Hidden ones aren't polled: K-Line is slow. */
+    private var livePids: List<PidDefinition> = emptyList()
+    private var layout = DashboardLayout()
+    private val history = LiveHistory()
+    private var connectJob: Job? = null
+    private var liveJob: Job? = null
+    private var liveRequested = false
+    private var lastSource: ConnectionSource? = null
+
+    /** Raw traffic of the latest connection attempt. Kept after a failure or disconnect; replaced on connect. */
+    private var log = TrafficLog(clock)
+
+    init {
+        viewModelScope.launch {
+            dashboardSettings.layout.collect {
+                layout = it
+                applyLayout()
+            }
+        }
+    }
+
+    fun onEvent(event: MainEvent) {
+        when (event) {
+            MainEvent.RefreshAdapters -> state.update { it.copy(availability = transportFactory.availability()) }
+            is MainEvent.SelectEcu -> state.update { it.copy(ecuProfileId = event.profileId) }
+            is MainEvent.Connect -> connect(event.source)
+            MainEvent.Retry -> lastSource?.let(::connect)
+            MainEvent.Disconnect -> disconnect()
+            is MainEvent.SelectTab -> selectTab(event.tab)
+            is MainEvent.SetLiveActive -> setLiveActive(event.active)
+            is MainEvent.OpenChart -> state.update { it.copy(chart = history.chart(it.live, event.key)) }
+            MainEvent.CloseChart -> state.update { it.copy(chart = null) }
+            MainEvent.OpenTileEditor -> state.update { it.copy(showTileEditor = true) }
+            MainEvent.CloseTileEditor -> state.update { it.copy(showTileEditor = false) }
+            is MainEvent.ToggleTile -> saveLayout(layout.toggle(event.key))
+            is MainEvent.MoveTile -> saveLayout(layout.move(event.key, event.up, supportedPids.map { it.key }))
+            MainEvent.ResetTiles -> saveLayout(DashboardLayout())
+            MainEvent.ReadDtcs -> readDtcs()
+            MainEvent.RequestClear -> state.update { it.copy(showClearConfirm = client != null) }
+            MainEvent.ConfirmClear -> clearDtcs()
+            MainEvent.DismissClear -> state.update { it.copy(showClearConfirm = false) }
+            MainEvent.MessageShown -> state.update { it.copy(message = null) }
+            MainEvent.ShareLog -> shareLog()
+            MainEvent.LogShareHandled -> state.update { it.copy(shareLogUri = null) }
+        }
+    }
+
+    private fun connect(source: ConnectionSource) {
+        if (connectJob?.isActive == true) return
+        lastSource = source
+        connectJob =
+            viewModelScope.launch {
+                closeLink()
+                log = TrafficLog(clock)
+                log.note("source ${sourceKind(source)}")
+                state.update {
+                    it.copy(
+                        connection = ConnectionUi.Connecting(ConnectStep.ADAPTER),
+                        tab = MainTab.LIVE,
+                        dtc = DtcUiState(),
+                        canShareLog = true,
+                    )
+                }
+                val opened =
+                    try {
+                        transportFactory.open(source)
+                    } catch (e: IOException) {
+                        log.note("opening the link failed: ${e.javaClass.simpleName}")
+                        fail(ConnectFailure.BLUETOOTH)
+                        return@launch
+                    }
+                transport = opened
+                try {
+                    establish(opened, source)
+                } catch (e: TransportClosedException) {
+                    fail(ConnectFailure.LINK_LOST)
+                }
+            }
+    }
+
+    private suspend fun establish(
+        opened: ObdTransport,
+        source: ConnectionSource,
+    ) {
+        val session = ElmSession(opened, listener = log)
+        state.update { it.copy(connection = ConnectionUi.Connecting(ConnectStep.INIT)) }
+        if (session.initialize() == null) {
+            fail(ConnectFailure.ADAPTER_NO_ANSWER)
+            return
+        }
+
+        state.update { it.copy(connection = ConnectionUi.Connecting(ConnectStep.SEARCH)) }
+        val obd = ObdClient(session)
+        val chosen =
+            state.value.ecuProfileId
+                ?.let(IranianEcuCatalog::byId)
+                ?.let(ProtocolAttempt::from)
+        val attempts = (listOfNotNull(chosen) + IranianEcuCatalog.fallbackOrder).distinct()
+        val link = obd.connect(attempts)
+        if (link == null) {
+            fail(ConnectFailure.NO_ECU)
+            return
+        }
+
+        client = obd
+        log.markConnected()
+        supportedPids = DASHBOARD_PIDS.filter { it.pid in link.supportedPids }
+        state.update {
+            it.copy(
+                connection =
+                    ConnectionUi.Connected(
+                        adapterName = (source as? ConnectionSource.Bluetooth)?.adapter?.name,
+                        protocolName = link.protocol.displayName,
+                    ),
+            )
+        }
+        applyLayout()
+    }
+
+    /** Rebuilds the dashboard from [supportedPids] and [layout], keeping the values already read. */
+    private fun applyLayout() {
+        val byKey = supportedPids.associateBy { it.key }
+        val available = supportedPids.map { it.key }
+        livePids = layout.visible(available).mapNotNull(byKey::get)
+        state.update { s ->
+            val known = s.live.associateBy { it.key }
+            s.copy(
+                live = livePids.map { known[it.key] ?: LiveItem(it.key, it.unit, null) },
+                tileChoices = layout.arrange(available).map { TileChoice(it, it !in layout.hidden) },
+            )
+        }
+        if (liveRequested) startLive()
+    }
+
+    /** Applies at once for a responsive editor, then persists; the settings flow re-emits the same layout. */
+    private fun saveLayout(newLayout: DashboardLayout) {
+        layout = newLayout
+        applyLayout()
+        viewModelScope.launch { dashboardSettings.save(newLayout) }
+    }
+
+    private fun selectTab(tab: MainTab) {
+        state.update { it.copy(tab = tab) }
+        if (tab == MainTab.DTC && !state.value.dtc.loaded) readDtcs()
+    }
+
+    private fun setLiveActive(active: Boolean) {
+        liveRequested = active
+        if (active) startLive() else liveJob?.cancel()
+    }
+
+    private fun startLive() {
+        val obd = client ?: return
+        if (liveJob?.isActive == true || livePids.isEmpty()) return
+        liveJob =
+            viewModelScope.launch {
+                var timeouts = 0
+                try {
+                    while (isActive) {
+                        val chartKey = state.value.chart?.key
+                        val cycle = livePids.filter { it.key == chartKey }.ifEmpty { livePids }
+                        for (pid in cycle) {
+                            val result = obd.readPid(pid)
+                            record(pid.key, (result as? ObdResult.Success)?.value?.value)
+                            if (result is ObdResult.Success) {
+                                timeouts = 0
+                            } else if (result is ObdResult.Failure && result.response == ElmResponse.Timeout) {
+                                timeouts++
+                                if (timeouts >= MAX_CONSECUTIVE_TIMEOUTS) {
+                                    fail(ConnectFailure.LINK_LOST)
+                                    return@launch
+                                }
+                            }
+                        }
+                        delay(LIVE_CYCLE_PAUSE_MS)
+                    }
+                } catch (e: TransportClosedException) {
+                    fail(ConnectFailure.LINK_LOST)
+                }
+            }
+    }
+
+    /** A null [value] (no answer) is kept in the history as a gap; the tile keeps its last value. */
+    private fun record(
+        key: String,
+        value: Double?,
+    ) {
+        history.add(key, clock(), value)
+        state.update { s ->
+            s.copy(
+                live = if (value == null) s.live else s.live.map { if (it.key == key) it.copy(value = value) else it },
+                chart = if (s.chart?.key == key) s.chart.copy(samples = history.samples(key)) else s.chart,
+            )
+        }
+    }
+
+    private fun readDtcs() {
+        val obd = client ?: return
+        if (state.value.dtc.loading) return
+        viewModelScope.launch {
+            state.update { it.copy(dtc = it.dtc.copy(loading = true, readFailed = false)) }
+            try {
+                val stored = obd.readDtcs(DtcKind.STORED)
+                if (stored !is ObdResult.Success) {
+                    state.update { it.copy(dtc = it.dtc.copy(loading = false, readFailed = true)) }
+                    return@launch
+                }
+                val pending = (obd.readDtcs(DtcKind.PENDING) as? ObdResult.Success)?.value.orEmpty()
+                val milOn = (obd.readMonitorStatus() as? ObdResult.Success)?.value?.milOn
+                val vin = state.value.dtc.vin ?: (obd.readVin() as? ObdResult.Success)?.value
+                // Without codes there is no frame; skipping it saves several slow K-Line requests.
+                val frame =
+                    if (stored.value.isEmpty() &&
+                        pending.isEmpty()
+                    ) {
+                        null
+                    } else {
+                        (obd.readFreezeFrame() as? ObdResult.Success)?.value
+                    }
+                state.update {
+                    it.copy(
+                        dtc =
+                            DtcUiState(
+                                loaded = true,
+                                stored = stored.value,
+                                pending = pending - stored.value.toSet(),
+                                milOn = milOn,
+                                vin = vin,
+                                freezeFrame = frame?.toUi(),
+                            ),
+                    )
+                }
+            } catch (e: TransportClosedException) {
+                fail(ConnectFailure.LINK_LOST)
+            }
+        }
+    }
+
+    private fun clearDtcs() {
+        state.update { it.copy(showClearConfirm = false) }
+        val obd = client ?: return
+        viewModelScope.launch {
+            try {
+                val message =
+                    when (obd.clearDtcs()) {
+                        is ObdResult.Success -> UserMessage.CODES_CLEARED
+                        ObdResult.NotSupported -> UserMessage.CLEAR_NOT_SUPPORTED
+                        is ObdResult.Failure -> UserMessage.CLEAR_FAILED
+                    }
+                state.update { it.copy(message = message, dtc = it.dtc.copy(loaded = false)) }
+                readDtcs()
+            } catch (e: TransportClosedException) {
+                fail(ConnectFailure.LINK_LOST)
+            }
+        }
+    }
+
+    private fun disconnect() {
+        connectJob?.cancel()
+        viewModelScope.launch {
+            closeLink()
+            log.note("disconnected by the user")
+            state.update { it.copy(connection = ConnectionUi.Disconnected, dtc = DtcUiState()) }
+        }
+    }
+
+    /** Saves on the store's dispatcher; the UI opens the share sheet when [MainUiState.shareLogUri] is set. */
+    private fun shareLog() {
+        val source = sourceKind(lastSource)
+        viewModelScope.launch {
+            val uri =
+                try {
+                    logStore.save(log, source)
+                } catch (e: IOException) {
+                    null
+                }
+            state.update {
+                if (uri == null) it.copy(message = UserMessage.LOG_SAVE_FAILED) else it.copy(shareLogUri = uri)
+            }
+        }
+    }
+
+    private suspend fun fail(reason: ConnectFailure) {
+        log.note("connection failed: $reason")
+        closeLink()
+        state.update { it.copy(connection = ConnectionUi.Failed(reason)) }
+    }
+
+    /**
+     * Closes the link first and cancels live polling last, so this also works when called from the polling
+     * coroutine itself. Also clears everything that belonged to the car.
+     */
+    private suspend fun closeLink() {
+        val open = transport
+        transport = null
+        client = null
+        supportedPids = emptyList()
+        livePids = emptyList()
+        history.clear()
+        state.update {
+            it.copy(live = emptyList(), chart = null, tileChoices = emptyList(), showTileEditor = false)
+        }
+        open?.close()
+        liveJob?.cancel()
+        liveJob = null
+    }
+
+    override fun onCleared() {
+        val open = transport ?: return
+        transport = null
+        externalScope.launch { open.close() }
+    }
+
+    companion object {
+        const val LIVE_CYCLE_PAUSE_MS = 250L
+        const val MAX_CONSECUTIVE_TIMEOUTS = 3
+
+        /** Default dashboard order: most glanceable first. Only the PIDs the car reports are shown. */
+        val DASHBOARD_PIDS: List<PidDefinition> =
+            listOf(
+                Pids.ENGINE_RPM,
+                Pids.VEHICLE_SPEED,
+                Pids.COOLANT_TEMP,
+                Pids.MODULE_VOLTAGE,
+                Pids.ENGINE_LOAD,
+                Pids.THROTTLE,
+                Pids.INTAKE_AIR_TEMP,
+                Pids.INTAKE_MAP,
+                Pids.TIMING_ADVANCE,
+                Pids.SHORT_FUEL_TRIM_1,
+                Pids.LONG_FUEL_TRIM_1,
+                Pids.MAF,
+                Pids.O2_B1S1_VOLTAGE,
+                Pids.FUEL_LEVEL,
+                Pids.OIL_TEMP,
+                Pids.AMBIENT_TEMP,
+                Pids.BAROMETRIC,
+                Pids.RUN_TIME,
+            )
+    }
+}
+
+/** The kind of source only: the log never names the adapter or its address. */
+private fun sourceKind(
+    source: ConnectionSource?,
+): String = if (source is ConnectionSource.Bluetooth) "bluetooth" else "demo"
