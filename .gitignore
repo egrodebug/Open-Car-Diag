@@ -1,10 +1,54 @@
+# Gradle and Kotlin
 .gradle/
 .kotlin/
 build/
 local.properties
+
+# Android
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Signing keys and secrets: never commit
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env
+
+# Android Studio / IntelliJ: shared settings (code style, compiler, run configs) stay tracked
 *.iml
 .idea/workspace.xml
 .idea/caches/
 .idea/shelf/
-captures/
+.idea/libraries/
+.idea/modules.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/artifacts/
+# Per-machine state
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/doNotAskNotifications.xml
+.idea/migrations.xml
+.idea/AndroidProjectSystem.xml
+.idea/studiobot.xml
+.idea/other.xml
+.idea/appInsightsSettings.xml
+
+# Claude Code: personal settings
+.claude/settings.local.json
+
+# Logs, heap dumps, OS files
+*.log
+*.hprof
 .DS_Store
+Thumbs.db
