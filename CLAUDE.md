@@ -28,10 +28,16 @@ Load the relevant one before working in that area:
 9. **Build**: R8 + resource shrinking for release, Baseline Profiles, configuration cache on.
 
 ## Before declaring work done
+Today (only the pure-Kotlin `:core:obd` module exists):
 ```
-./gradlew spotlessCheck detekt lint testDebugUnitTest
+./gradlew spotlessCheck :core:obd:test
 ```
-All must pass. Note anything not verified on a device/emulator.
+Once `:app` exists, the gate becomes `./gradlew spotlessCheck detekt lint testDebugUnitTest`. All must pass. Note anything not verified on a device/emulator.
+
+## Environment notes
+- JDK: Android Studio's bundled JBR (`C:\Program Files\Android\Android Studio\jbr`); set `JAVA_HOME` to it.
+- Google's Maven repository (dl.google.com) returns 404 from this network, so AGP/AndroidX can't be resolved without a VPN, proxy or mirror. Maven Central and the Gradle plugin portal work.
+- Never format hex/OBD commands with locale-dependent `String.format`; use `fmt(...)` (Locale.ROOT). Persian locales print Persian digits.
 
 ## Conventions
 - Package root: `com.opencardiag` (adjust once the project is created).
