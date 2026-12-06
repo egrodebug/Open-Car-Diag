@@ -69,13 +69,18 @@ object LanguageSettings {
 
     /**
      * A context whose resources use the app language. Activities get it through `attachBaseContext`; background
-     * work (notifications, PDF reports) must use it too. On Android 13+ the system already did this.
+     * work (notifications, PDF reports) must use it too. On Android 13+ the system usually did this already, except
+     * on the very first launch: the default set in `Application.onCreate` reaches the first activity too late.
      */
     fun localize(context: Context): Context {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return context
         val tag = get(context).tag ?: return context
-        val config = Configuration(context.resources.configuration)
         val locale = Locale.forLanguageTag(tag)
+        if (context.resources.configuration.locales[0]
+                .language == locale.language
+        ) {
+            return context
+        }
+        val config = Configuration(context.resources.configuration)
         config.setLocale(locale)
         config.setLayoutDirection(locale)
         return context.createConfigurationContext(config)
