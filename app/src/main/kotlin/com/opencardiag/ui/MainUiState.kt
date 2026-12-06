@@ -2,12 +2,16 @@ package com.opencardiag.ui
 
 import com.opencardiag.core.obd.obd.DtcCode
 import com.opencardiag.core.obd.obd.FreezeFrame
+import com.opencardiag.core.obd.obd.MonitorReadiness
 import com.opencardiag.data.AdapterAvailability
 import com.opencardiag.data.ConnectionSource
 
 enum class ConnectStep { ADAPTER, INIT, SEARCH }
 
-enum class ConnectFailure { BLUETOOTH, ADAPTER_NO_ANSWER, NO_ECU, LINK_LOST }
+/** How the phone reaches the car, for the status icon. */
+enum class LinkKind { DEMO, BLUETOOTH, WIFI }
+
+enum class ConnectFailure { BLUETOOTH, WIFI, ADAPTER_NO_ANSWER, NO_ECU, LINK_LOST }
 
 sealed interface ConnectionUi {
     data object Disconnected : ConnectionUi
@@ -20,6 +24,7 @@ sealed interface ConnectionUi {
     data class Connected(
         val adapterName: String?,
         val protocolName: String,
+        val link: LinkKind,
     ) : ConnectionUi
 
     data class Failed(
@@ -69,9 +74,18 @@ data class DtcUiState(
     val vin: String? = null,
     /** Null when no frame is stored, the ECU has no mode 02, or reading it failed: the codes still show. */
     val freezeFrame: FreezeFrameUi? = null,
+    /** Readiness monitors the ECU supports; empty when it reports none or PID 01 couldn't be read. */
+    val readiness: List<MonitorReadiness> = emptyList(),
+    val diesel: Boolean = false,
 )
 
-enum class UserMessage { CODES_CLEARED, CLEAR_FAILED, CLEAR_NOT_SUPPORTED, LOG_SAVE_FAILED }
+/** A saved file waiting for the system share sheet. */
+data class ShareRequest(
+    val uri: String,
+    val mimeType: String,
+)
+
+enum class UserMessage { CODES_CLEARED, CLEAR_FAILED, CLEAR_NOT_SUPPORTED, SAVE_FAILED }
 
 data class MainUiState(
     val availability: AdapterAvailability,
@@ -88,8 +102,8 @@ data class MainUiState(
     val message: UserMessage? = null,
     /** True once a connection was attempted: its raw adapter log can be shared, also after a failure. */
     val canShareLog: Boolean = false,
-    /** One-shot: a saved log for the share sheet; the UI answers with [MainEvent.LogShareHandled]. */
-    val shareLogUri: String? = null,
+    /** One-shot: a saved log or report for the share sheet; the UI answers with [MainEvent.ShareHandled]. */
+    val share: ShareRequest? = null,
 ) {
     val isBusy: Boolean get() = connection is ConnectionUi.Connecting
 }
@@ -154,5 +168,8 @@ sealed interface MainEvent {
     /** Saves the raw adapter log of the last connection and opens the share sheet. */
     data object ShareLog : MainEvent
 
-    data object LogShareHandled : MainEvent
+    /** Builds a PDF of the trouble codes, readiness and freeze frame and opens the share sheet. */
+    data object ShareReport : MainEvent
+
+    data object ShareHandled : MainEvent
 }

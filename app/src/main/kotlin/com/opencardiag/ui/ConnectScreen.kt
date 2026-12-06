@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -19,29 +20,38 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.opencardiag.R
 import com.opencardiag.core.obd.vehicle.IranianEcuCatalog
 import com.opencardiag.data.AdapterAvailability
 import com.opencardiag.data.AdapterInfo
 import com.opencardiag.data.ConnectionSource
+import com.opencardiag.data.LocalNetworkAccess
+import com.opencardiag.data.WifiEndpoint
 import com.opencardiag.ui.theme.OcdTheme
 import com.opencardiag.ui.theme.Spacing
 
@@ -50,8 +60,10 @@ fun ConnectContent(
     state: MainUiState,
     onEvent: (MainEvent) -> Unit,
     onRequestPermission: () -> Unit,
+    onConnectWifi: (ConnectionSource.Wifi) -> Unit,
     onShowPortGuide: () -> Unit,
     modifier: Modifier = Modifier,
+    localNetworkDenied: Boolean = false,
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -79,6 +91,7 @@ fun ConnectContent(
             DemoCard(enabled = !state.isBusy, onClick = { onEvent(MainEvent.Connect(ConnectionSource.Demo)) })
             EcuChooser(state.ecuProfileId, enabled = !state.isBusy, onSelect = { onEvent(MainEvent.SelectEcu(it)) })
             AdapterSection(state, onEvent, onRequestPermission)
+            WifiCard(enabled = !state.isBusy, permissionDenied = localNetworkDenied, onConnect = onConnectWifi)
             TextButton(onClick = onShowPortGuide) {
                 Icon(
                     painterResource(R.drawable.ic_info),
@@ -127,6 +140,7 @@ private fun ConnectionProgress(
             is ConnectionUi.Failed -> {
                 when (connection.reason) {
                     ConnectFailure.BLUETOOTH -> stringResource(R.string.error_bluetooth)
+                    ConnectFailure.WIFI -> stringResource(R.string.error_wifi)
                     ConnectFailure.ADAPTER_NO_ANSWER -> stringResource(R.string.error_adapter_no_answer)
                     ConnectFailure.NO_ECU -> stringResource(R.string.error_no_ecu)
                     ConnectFailure.LINK_LOST -> stringResource(R.string.error_link_lost)
@@ -307,6 +321,95 @@ private fun AdapterRow(
 }
 
 @Composable
+private fun WifiCard(
+    enabled: Boolean,
+    permissionDenied: Boolean,
+    onConnect: (ConnectionSource.Wifi) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var host by rememberSaveable { mutableStateOf(WifiEndpoint.DEFAULT_HOST) }
+    var port by rememberSaveable { mutableStateOf(WifiEndpoint.DEFAULT_PORT.toString()) }
+    val endpoint = WifiEndpoint.parse(host, port)
+    // Addresses and ports read left to right in every language.
+    val ltr = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(R.drawable.ic_wifi), contentDescription = null)
+                Text(stringResource(R.string.wifi_adapter_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                stringResource(R.string.wifi_adapter_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                OutlinedTextField(
+                    value = host,
+                    onValueChange = { host = it },
+                    label = { Text(stringResource(R.string.wifi_host)) },
+                    singleLine = true,
+                    textStyle = ltr,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+                    modifier = Modifier.weight(2f),
+                )
+                OutlinedTextField(
+                    value = port,
+                    onValueChange = { port = it },
+                    label = { Text(stringResource(R.string.wifi_port)) },
+                    singleLine = true,
+                    textStyle = ltr,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (endpoint == null) {
+                Text(
+                    stringResource(R.string.wifi_invalid),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (permissionDenied) LocalNetworkDenied()
+            Button(
+                onClick = { endpoint?.let(onConnect) },
+                enabled = enabled && endpoint != null,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(R.string.connect))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalNetworkDenied(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_warning),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+        )
+        Text(
+            stringResource(R.string.wifi_permission_denied),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { context.startActivity(LocalNetworkAccess.appSettingsIntent(context)) }) {
+            Text(stringResource(R.string.open_settings))
+        }
+    }
+}
+
+@Composable
 private fun InfoText(
     text: String,
     modifier: Modifier = Modifier,
@@ -326,6 +429,7 @@ private fun ConnectPreview() {
                 ),
             onEvent = {},
             onRequestPermission = {},
+            onConnectWifi = {},
             onShowPortGuide = {},
         )
     }

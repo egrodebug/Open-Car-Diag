@@ -3,10 +3,11 @@ package com.opencardiag.ui
 import androidx.annotation.StringRes
 import com.opencardiag.R
 import com.opencardiag.core.obd.obd.DtcSystem
+import com.opencardiag.core.obd.obd.ReadinessMonitor
 import java.text.NumberFormat
 import java.util.Locale
 
-/** Maps core identifiers (PID keys, units, ECU profile ids) to Persian string resources. */
+/** Maps core identifiers (PID keys, units, ECU profile ids, monitors) to string resources. */
 object Labels {
     @StringRes
     fun pid(key: String): Int =
@@ -71,6 +72,28 @@ object Labels {
             DtcSystem.CHASSIS -> R.string.dtc_system_c
             DtcSystem.BODY -> R.string.dtc_system_b
             DtcSystem.NETWORK -> R.string.dtc_system_u
+        }
+
+    @StringRes
+    fun monitor(monitor: ReadinessMonitor): Int =
+        when (monitor) {
+            ReadinessMonitor.MISFIRE -> R.string.monitor_misfire
+            ReadinessMonitor.FUEL_SYSTEM -> R.string.monitor_fuel_system
+            ReadinessMonitor.COMPONENTS -> R.string.monitor_components
+            ReadinessMonitor.CATALYST -> R.string.monitor_catalyst
+            ReadinessMonitor.HEATED_CATALYST -> R.string.monitor_heated_catalyst
+            ReadinessMonitor.EVAPORATIVE_SYSTEM -> R.string.monitor_evaporative_system
+            ReadinessMonitor.SECONDARY_AIR -> R.string.monitor_secondary_air
+            ReadinessMonitor.AC_REFRIGERANT -> R.string.monitor_ac_refrigerant
+            ReadinessMonitor.OXYGEN_SENSOR -> R.string.monitor_oxygen_sensor
+            ReadinessMonitor.OXYGEN_SENSOR_HEATER -> R.string.monitor_oxygen_sensor_heater
+            ReadinessMonitor.EGR_SYSTEM -> R.string.monitor_egr_system
+            ReadinessMonitor.NMHC_CATALYST -> R.string.monitor_nmhc_catalyst
+            ReadinessMonitor.NOX_SCR -> R.string.monitor_nox_scr
+            ReadinessMonitor.BOOST_PRESSURE -> R.string.monitor_boost_pressure
+            ReadinessMonitor.EXHAUST_GAS_SENSOR -> R.string.monitor_exhaust_gas_sensor
+            ReadinessMonitor.PARTICULATE_FILTER -> R.string.monitor_particulate_filter
+            ReadinessMonitor.EGR_VVT -> R.string.monitor_egr_vvt
         }
 
     /** Display formatting in the user's locale (Persian digits on a Persian phone). Never use for OBD commands. */

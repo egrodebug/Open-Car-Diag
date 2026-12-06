@@ -117,6 +117,7 @@ private fun LiveTile(
                     role = Role.Button,
                     onClick = onClick,
                 ).semantics(mergeDescendants = true) {},
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
@@ -127,8 +128,24 @@ private fun LiveTile(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(value, style = LiveValueStyle)
-            Text(stringResource(Labels.unit(item.unit)), style = MaterialTheme.typography.bodySmall)
+            // Values glow in the brand turquoise, like an instrument cluster; a missing value stays neutral.
+            Text(
+                value,
+                style = LiveValueStyle,
+                color =
+                    if (item.value ==
+                        null
+                    ) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+            )
+            Text(
+                stringResource(Labels.unit(item.unit)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

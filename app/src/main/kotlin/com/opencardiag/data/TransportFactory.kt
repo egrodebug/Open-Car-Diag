@@ -14,7 +14,22 @@ sealed interface ConnectionSource {
     data class Bluetooth(
         val adapter: AdapterInfo,
     ) : ConnectionSource
+
+    /** A Wi-Fi ELM327 adapter reached over TCP; see [WifiEndpoint] for the usual address. */
+    data class Wifi(
+        val host: String,
+        val port: Int,
+    ) : ConnectionSource
 }
+
+/** What the connection status shows as the adapter; null for the demo car. */
+val ConnectionSource.adapterName: String?
+    get() =
+        when (this) {
+            ConnectionSource.Demo -> null
+            is ConnectionSource.Bluetooth -> adapter.name
+            is ConnectionSource.Wifi -> "$host:$port"
+        }
 
 /** What the phone's Bluetooth can offer right now. */
 sealed interface AdapterAvailability {
@@ -29,7 +44,7 @@ sealed interface AdapterAvailability {
     ) : AdapterAvailability
 }
 
-/** Opens links to OBD adapters. The Android implementation is [BluetoothTransportFactory]; tests use fakes. */
+/** Opens links to OBD adapters. The Android implementation is [AndroidTransportFactory]; tests use fakes. */
 interface TransportFactory {
     fun availability(): AdapterAvailability
 

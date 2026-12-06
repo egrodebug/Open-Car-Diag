@@ -89,8 +89,53 @@ class ObdDecoderTest {
 
     @Test
     fun `monitor status`() {
-        assertThat(ObdDecoder.decodeMonitorStatus(payloads("41 01 82 07 E5 00"))).isEqualTo(MonitorStatus(true, 2))
-        assertThat(ObdDecoder.decodeMonitorStatus(payloads("41 01 00 07 E5 00"))).isEqualTo(MonitorStatus(false, 0))
+        val status = ObdDecoder.decodeMonitorStatus(payloads("41 01 82 07 E5 04"))
+        assertThat(status?.milOn).isTrue()
+        assertThat(status?.dtcCount).isEqualTo(2)
+        assertThat(status?.compressionIgnition).isFalse()
+        assertThat(ObdDecoder.decodeMonitorStatus(payloads("41 01 00 07 E5 00"))?.milOn).isFalse()
+        assertThat(ObdDecoder.decodeMonitorStatus(payloads("41 01 82"))).isNull()
+    }
+
+    @Test
+    fun `readiness monitors, spark and diesel`() {
+        fun readiness(answer: String) =
+            ObdDecoder
+                .decodeMonitorStatus(payloads(answer))
+                ?.monitors
+                ?.associate { it.monitor to it.complete }
+        val cases =
+            listOf(
+                // Petrol: all three continuous supported; misfire still running (bit 4). Catalyst, EVAP, O2, O2
+                // heater and EGR supported; EVAP incomplete.
+                "41 01 00 17 E5 04" to
+                    mapOf(
+                        ReadinessMonitor.MISFIRE to false,
+                        ReadinessMonitor.FUEL_SYSTEM to true,
+                        ReadinessMonitor.COMPONENTS to true,
+                        ReadinessMonitor.CATALYST to true,
+                        ReadinessMonitor.EVAPORATIVE_SYSTEM to false,
+                        ReadinessMonitor.OXYGEN_SENSOR to true,
+                        ReadinessMonitor.OXYGEN_SENSOR_HEATER to true,
+                        ReadinessMonitor.EGR_SYSTEM to true,
+                    ),
+                // Diesel (bit 3): components only; NMHC, boost, PM filter supported, PM filter incomplete. The
+                // reserved bits 2 and 4 are ignored even when set.
+                "41 01 00 0C 5D 40" to
+                    mapOf(
+                        ReadinessMonitor.COMPONENTS to true,
+                        ReadinessMonitor.NMHC_CATALYST to true,
+                        ReadinessMonitor.BOOST_PRESSURE to true,
+                        ReadinessMonitor.PARTICULATE_FILTER to false,
+                    ),
+                // Nothing supported.
+                "41 01 00 00 00 00" to emptyMap(),
+            )
+        for ((answer, expected) in cases) {
+            assertThat(readiness(answer)).containsExactlyEntriesIn(expected)
+        }
+        assertThat(ObdDecoder.decodeMonitorStatus(payloads("41 01 00 0C 5D 40"))?.compressionIgnition).isTrue()
+        assertThat(ObdDecoder.decodeMonitorStatus(payloads("41 01 00 07 65 00"))?.allComplete).isTrue()
     }
 
     @Test

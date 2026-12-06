@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the log folder in the cache is shareable. -->
+<!-- Only the log and report folders in the cache are shareable. -->
 <paths>
     <cache-path
         name="logs"
         path="logs/" />
+    <cache-path
+        name="reports"
+        path="reports/" />
 </paths>
