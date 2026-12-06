@@ -3,6 +3,7 @@ package com.opencardiag.ui.services
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -164,8 +165,10 @@ private fun Choice(
         OutlinedButton(
             onClick = { open = true },
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$label: $current" },
+            // The day button is narrow; the default 24 dp padding left no room for two digits.
+            contentPadding = PaddingValues(horizontal = Spacing.xs),
         ) {
-            Text(current, maxLines = 1)
+            Text(current, maxLines = 1, softWrap = false)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 320.dp)) {
             options.forEach { (value, text) ->
