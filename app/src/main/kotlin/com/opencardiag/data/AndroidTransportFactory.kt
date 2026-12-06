@@ -53,8 +53,16 @@ class AndroidTransportFactory(
                 ?: throw IOException("No Bluetooth, or BLUETOOTH_CONNECT not granted")
         return withContext(ioDispatcher) {
             val device = adapter.getRemoteDevice(info.address)
-            // Discovery slows down and breaks RFCOMM connections.
-            adapter.cancelDiscovery()
+            // Discovery (started by another app; this one never scans) slows down RFCOMM connections. Stopping it
+            // needs a permission the app doesn't ask for, so it is only a best effort.
+            val stop = discoveryCancelPermission(Build.VERSION.SDK_INT)
+            if (context.checkSelfPermission(stop) == PackageManager.PERMISSION_GRANTED) {
+                try {
+                    adapter.cancelDiscovery()
+                } catch (_: SecurityException) {
+                    // Revoked between the check and the call: connect anyway.
+                }
+            }
             val socket = device.createRfcommSocketToServiceRecord(SPP_UUID)
             try {
                 socket.connect()
@@ -70,3 +78,10 @@ class AndroidTransportFactory(
         val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     }
 }
+
+// BLUETOOTH_SCAN is a plain string, returned only for sdk >= S; lint can't follow the parameter.
+
+/** The permission `BluetoothAdapter.cancelDiscovery()` needs: BLUETOOTH_SCAN on Android 12+, BLUETOOTH_ADMIN before. */
+@SuppressLint("InlinedApi")
+internal fun discoveryCancelPermission(sdk: Int): String =
+    if (sdk >= Build.VERSION_CODES.S) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.BLUETOOTH_ADMIN
