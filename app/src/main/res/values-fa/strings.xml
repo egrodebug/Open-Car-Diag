@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دیاگ باز خودرو</string>
+
+    <!-- Connect screen -->
+    <string name="connect_title">اتصال به خودرو</string>
+    <string name="driving_warning">هنگام رانندگی با برنامه کار نکنید. اول خودرو را در جای امن متوقف کنید.</string>
+    <string name="demo_mode">حالت نمایشی</string>
+    <string name="demo_mode_desc">یک خودروی شبیه‌سازی‌شده، برای آشنایی با برنامه بدون آداپتور</string>
+    <string name="paired_adapters">آداپتورهای جفت‌شده</string>
+    <string name="no_paired_adapters">هیچ دستگاه بلوتوث جفت‌شده‌ای پیدا نشد. اول آداپتور ELM327 را در تنظیمات بلوتوث گوشی جفت کنید (رمز معمولاً 1234 یا 0000).</string>
+    <string name="bluetooth_permission_needed">برای اتصال به آداپتور، اجازه‌ی دسترسی به «دستگاه‌های نزدیک» لازم است.</string>
+    <string name="grant_permission">اجازه دادن</string>
+    <string name="bluetooth_off">بلوتوث گوشی خاموش است. آن را روشن کنید و «تازه‌سازی» را بزنید.</string>
+    <string name="bluetooth_unavailable">این گوشی بلوتوث ندارد. فقط حالت نمایشی در دسترس است.</string>
+    <string name="refresh">تازه‌سازی</string>
+    <string name="ecu_choice_label">نوع ECU خودرو</string>
+    <string name="ecu_choice_auto">تشخیص خودکار</string>
+    <string name="ecu_choice_hint">اگر تشخیص خودکار کار نکرد، ECU خودرو را انتخاب کنید. اطلاعات این فهرست هنوز روی خودروی واقعی تأیید نشده است.</string>
+    <string name="connect">اتصال</string>
+    <string name="retry">تلاش دوباره</string>
+    <string name="cancel">انصراف</string>
+
+    <!-- Connection progress and errors -->
+    <string name="step_adapter">در حال اتصال به آداپتور…</string>
+    <string name="step_init">در حال راه‌اندازی آداپتور…</string>
+    <string name="step_search">در حال جست‌وجوی ECU و پروتکل… ممکن است تا یک دقیقه طول بکشد.</string>
+    <string name="error_bluetooth">اتصال بلوتوث برقرار نشد. مطمئن شوید آداپتور به خودرو وصل و روشن است و گوشی نزدیک آن است.</string>
+    <string name="error_wifi">آداپتور وای‌فای پیدا نشد. بررسی کنید گوشی به شبکهٔ وای‌فای آداپتور وصل باشد و آدرس و پورت درست باشند.</string>
+    <string name="wifi_adapter_title">آداپتور وای‌فای</string>
+    <string name="wifi_adapter_hint">ابتدا از تنظیمات وای‌فای گوشی به شبکهٔ آداپتور (معمولاً با نام WiFi_OBDII یا V-LINK) وصل شوید. بیشتر آداپتورها از آدرس 192.168.0.10 و پورت 35000 استفاده می‌کنند. ممکن است اندروید برای دسترسی برنامه به دستگاه‌های شبکهٔ محلی اجازه بخواهد: برنامه فقط با آداپتور ارتباط می‌گیرد.</string>
+    <string name="wifi_permission_denied">بدون دسترسی به شبکهٔ محلی، برنامه نمی‌تواند به آداپتور وصل شود. می‌توانید آن را در تنظیمات برنامه مجاز کنید.</string>
+    <string name="open_settings">تنظیمات</string>
+    <string name="wifi_host">آدرس IP</string>
+    <string name="wifi_port">پورت</string>
+    <string name="wifi_invalid">یک آدرس IP معتبر و پورتی بین ۱ تا ۶۵۵۳۵ وارد کنید.</string>
+    <string name="error_adapter_no_answer">آداپتور جواب نداد. آن را از سوکت جدا و دوباره وصل کنید.</string>
+    <string name="error_no_ecu">خودرو جواب نداد. سوئیچ را باز کنید و دوباره امتحان کنید. اگر باز هم وصل نشد، نوع ECU را دستی انتخاب کنید.</string>
+    <string name="error_link_lost">ارتباط با آداپتور قطع شد.</string>
+
+    <!-- Connected -->
+    <string name="status_connected">متصل به %1$s</string>
+    <string name="status_protocol">پروتکل: %1$s</string>
+    <string name="demo_adapter_name">خودروی نمایشی</string>
+    <string name="disconnect">قطع اتصال</string>
+    <string name="tab_live">داده‌ی زنده</string>
+    <string name="tab_dtc">کدهای خطا</string>
+
+    <!-- Live data -->
+    <string name="value_unknown">—</string>
+    <string name="live_none_supported">این خودرو هیچ‌کدام از پارامترهای زنده‌ی استاندارد را گزارش نمی‌دهد. ECUهای قدیمی بعضی خودروهای ایرانی فقط پروتکل اختصاصی دارند.</string>
+    <string name="pid_engine_load">بار موتور</string>
+    <string name="pid_coolant_temp">دمای آب موتور</string>
+    <string name="pid_stft_b1">تصحیح کوتاه‌مدت سوخت</string>
+    <string name="pid_ltft_b1">تصحیح بلندمدت سوخت</string>
+    <string name="pid_intake_map">فشار منیفولد</string>
+    <string name="pid_engine_rpm">دور موتور</string>
+    <string name="pid_vehicle_speed">سرعت</string>
+    <string name="pid_timing_advance">آوانس جرقه</string>
+    <string name="pid_intake_air_temp">دمای هوای ورودی</string>
+    <string name="pid_maf">جریان هوای ورودی</string>
+    <string name="pid_throttle">دریچه‌ی گاز</string>
+    <string name="pid_o2_b1s1">سنسور اکسیژن</string>
+    <string name="pid_run_time">زمان روشن بودن موتور</string>
+    <string name="pid_fuel_level">سطح سوخت</string>
+    <string name="pid_barometric">فشار هوا</string>
+    <string name="pid_module_voltage">ولتاژ</string>
+    <string name="pid_ambient_temp">دمای هوای بیرون</string>
+    <string name="pid_oil_temp">دمای روغن</string>
+    <string name="unit_rpm">دور در دقیقه</string>
+    <string name="unit_kmh">کیلومتر بر ساعت</string>
+    <string name="unit_celsius">درجه‌ی سانتی‌گراد</string>
+    <string name="unit_percent">درصد</string>
+    <string name="unit_kpa">کیلوپاسکال</string>
+    <string name="unit_volt">ولت</string>
+    <string name="unit_gs">گرم بر ثانیه</string>
+    <string name="unit_seconds">ثانیه</string>
+    <string name="unit_degree">درجه</string>
+
+    <!-- Trouble codes -->
+    <string name="read_codes">خواندن کدهای خطا</string>
+    <string name="reading">در حال خواندن…</string>
+    <string name="no_stored_codes">هیچ کد خطای ذخیره‌شده‌ای نیست.</string>
+    <string name="stored_codes">کدهای خطای ذخیره‌شده</string>
+    <string name="pending_codes">کدهای در انتظار (هنوز قطعی نشده)</string>
+    <string name="mil_on">چراغ چک روشن است</string>
+    <string name="mil_off">چراغ چک خاموش است</string>
+    <string name="vin_label">شماره‌ی شاسی (VIN)</string>
+    <string name="not_available">در دسترس نیست</string>
+    <string name="read_failed">خواندن انجام نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="dtc_unknown_description">توضیحی برای این کد در برنامه نیست.</string>
+    <string name="dtc_manufacturer_specific">کد اختصاصی سازنده؛ معنی آن به مدل خودرو و ECU بستگی دارد.</string>
+    <string name="dtc_system_p">موتور و گیربکس</string>
+    <string name="dtc_system_c">شاسی</string>
+    <string name="dtc_system_b">بدنه</string>
+    <string name="dtc_system_u">شبکه‌ی ارتباطی</string>
+    <string name="clear_codes">پاک کردن کدها</string>
+    <string name="clear_dialog_title">کدهای خطا پاک شوند؟</string>
+    <string name="clear_dialog_message">با پاک کردن کدها، چراغ چک خاموش می‌شود و اطلاعات لحظه‌ی بروز خطا (freeze frame) و وضعیت آمادگی سیستم‌ها (readiness) هم پاک می‌شود. اگر علت خطا برطرف نشده باشد، خطا دوباره برمی‌گردد. این کار را با سوئیچ باز و موتور خاموش انجام دهید.</string>
+    <string name="clear_confirm">پاک شود</string>
+    <string name="codes_cleared">کدهای خطا پاک شدند.</string>
+    <string name="clear_failed">پاک کردن کدها انجام نشد.</string>
+    <string name="clear_not_supported">این خودرو فرمان پاک کردن کدها را نپذیرفت.</string>
+
+    <!-- Raw adapter log -->
+    <string name="share_log">ارسال لاگ خام آداپتور</string>
+    <string name="share_last_log">ارسال لاگ خام آخرین اتصال</string>
+    <string name="log_save_failed">ذخیره‌ی لاگ ممکن نشد.</string>
+
+    <!-- Freeze frame -->
+    <string name="freeze_frame_title">شرایط موتور هنگام ثبت خطا (فریز فریم)</string>
+    <string name="freeze_frame_cause">ثبت‌شده همراه کد %1$s</string>
+    <string name="freeze_frame_hint">این مقدارها را ECU در لحظه‌ی ثبت خطا ذخیره کرده است و با پاک کردن کدها پاک می‌شوند.</string>
+    <string name="freeze_frame_no_values">ECU مقداری همراه این فریز فریم گزارش نکرد.</string>
+
+    <!-- Live chart -->
+    <string name="live_open_chart">نمایش نمودار</string>
+    <string name="chart_min">کمینه: %1$s</string>
+    <string name="chart_max">بیشینه: %1$s</string>
+    <string name="chart_waiting">در حال جمع‌آوری داده…</string>
+    <string name="chart_window">%1$s ثانیه‌ی اخیر؛ جدیدترین مقدار در سمت راست نمودار است.</string>
+    <string name="chart_description">نمودار %1$s. اکنون %2$s، کمینه %3$s، بیشینه %4$s %5$s</string>
+
+    <!-- Dashboard editor -->
+    <string name="live_edit_tiles">ویرایش کاشی‌ها</string>
+    <string name="live_all_hidden">همه‌ی کاشی‌ها پنهان شده‌اند. با «ویرایش کاشی‌ها» آن‌ها را برگردانید.</string>
+    <string name="tile_editor_title">کاشی‌های داشبورد</string>
+    <string name="tile_editor_hint">مقدارهای پنهان از خودرو خوانده نمی‌شوند، پس بقیه سریع‌تر به‌روز می‌شوند.</string>
+    <string name="tile_move_up">بالا بردن %1$s</string>
+    <string name="tile_move_down">پایین بردن %1$s</string>
+    <string name="tile_reset">بازگشت به پیش‌فرض</string>
+    <string name="done">تمام</string>
+
+    <!-- OBD port guide -->
+    <string name="port_guide_open">سوکت OBD خودرو کجاست؟</string>
+    <string name="port_guide_title">محل سوکت OBD</string>
+    <string name="back">بازگشت</string>
+    <string name="port_guide_general">سوکت OBD یک فیش ۱۶ پین ذوزنقه‌ای است. در بیشتر خودروها زیر داشبورد سمت راننده و نزدیک فرمان قرار دارد؛ گاهی پشت یک درپوش پلاستیکی یا داخل جعبه‌ی فیوز. آداپتور را با سوئیچ بسته وصل کنید، بعد سوئیچ را باز کنید.</string>
+    <string name="port_guide_disclaimer">این فهرست از منابع عمومی جمع شده و برای همه‌ی مدل‌ها و سال‌ها تأیید نشده است.</string>
+    <string name="port_vehicles_samand">سمند (۱۳۸۲ به بعد)</string>
+    <string name="port_location_samand">پشت درپوش، سمت چپ فرمان</string>
+    <string name="port_vehicles_dena_plus">دنا پلاس</string>
+    <string name="port_location_dena_plus">سمت چپ پدال‌ها</string>
+    <string name="port_vehicles_206_rana">پژو ۲۰۶، رانا</string>
+    <string name="port_location_206_rana">زیر فرمان، داخل جعبه‌ی فیوز و BSI</string>
+    <string name="port_vehicles_pride_tiba">پراید، تیبا</string>
+    <string name="port_location_pride_tiba">بسته به مدل: کنار پای چپ راننده یا زیر کاپوت</string>
+    <string name="port_vehicles_405_pars">پژو ۴۰۵، پارس</string>
+    <string name="port_location_405_pars">پیدا نشد؛ زیر داشبورد سمت راننده و جعبه‌ی فیوز را بگردید.</string>
+    <string name="port_confidence_sourced">از منبع معتبر</string>
+    <string name="port_confidence_reported">گزارش کاربران؛ تأیید نشده</string>
+    <string name="port_confidence_unknown">اطلاعاتی پیدا نشد</string>
+
+    <!-- Vehicles of each ECU profile (see core/obd IranianEcuCatalog) -->
+    <string name="ecu_vehicles_bosch_m797">پراید، تیبا، زامیاد</string>
+    <string name="ecu_vehicles_siemens_c1x">پراید، تیبا</string>
+    <string name="ecu_vehicles_siemens_cr3">رانا، سمند، سورن، پراید، تیبا، ساینا (منابع متناقض)</string>
+    <string name="ecu_vehicles_bosch_me744">پژو ۴۰۵، پارس، سمند، پژو ۲۰۶</string>
+    <string name="ecu_vehicles_bosch_me749">سمند، سورن، پارس، پژو ۲۰۶</string>
+    <string name="ecu_vehicles_siemens_c1x_ef7">سمند EF7، پارس، پژو ۴۰۵</string>
+    <string name="ecu_vehicles_sagem_s2000">پژو ۴۰۵، پارس، سمند XU7، پژو ۲۰۶</string>
+    <string name="ecu_vehicles_sagem_sl96">پیکان، پژو RD، پارس، پژو ۴۰۵، سمند XU7</string>
+    <string name="ecu_vehicles_bosch_me17">دنا پلاس، پژو ۲۰۷، سمند EF7 توربو (منابع متناقض)</string>
+    <string name="ecu_vehicles_ezu">دنا، سورن پلاس، تارا</string>
+    <string name="ecu_vehicles_valeo_j3x">پژو ۲۰۶ SD، پژو ۲۰۷، پژو ۴۰۵ TU5</string>
+    <!-- Readiness monitors -->
+    <string name="readiness_title">آمادگی برای معاینه فنی</string>
+    <plurals name="readiness_all_complete">
+        <item quantity="one">هر %1$d آزمون خودکار کامل شده است. خودرو برای معاینه‌ی فنی آماده است.</item>
+        <item quantity="other">هر %1$d آزمون خودکار کامل شده است. خودرو برای معاینه‌ی فنی آماده است.</item>
+    </plurals>
+    <plurals name="readiness_incomplete">
+        <item quantity="one">%1$d از %2$d آزمون خودکار هنوز کامل نشده است. چند روز به‌طور عادی (شهر و جاده) رانندگی کنید و دوباره بخوانید.</item>
+        <item quantity="other">%1$d از %2$d آزمون خودکار هنوز کامل نشده است. چند روز به‌طور عادی (شهر و جاده) رانندگی کنید و دوباره بخوانید.</item>
+    </plurals>
+    <string name="readiness_none">این خودرو وضعیت آزمون‌های خودکار را گزارش نمی‌دهد.</string>
+    <string name="readiness_complete">کامل</string>
+    <string name="readiness_not_complete">ناقص</string>
+    <string name="readiness_diesel">موتور دیزلی</string>
+    <string name="monitor_misfire">احتراق ناقص</string>
+    <string name="monitor_fuel_system">سیستم سوخت</string>
+    <string name="monitor_components">سنسورها و قطعات</string>
+    <string name="monitor_catalyst">کاتالیست</string>
+    <string name="monitor_heated_catalyst">کاتالیست گرم‌شونده</string>
+    <string name="monitor_evaporative_system">سیستم بخار بنزین (کنیستر)</string>
+    <string name="monitor_secondary_air">هوای ثانویه</string>
+    <string name="monitor_ac_refrigerant">گاز کولر</string>
+    <string name="monitor_oxygen_sensor">سنسور اکسیژن</string>
+    <string name="monitor_oxygen_sensor_heater">گرم‌کن سنسور اکسیژن</string>
+    <string name="monitor_egr_system">سیستم EGR</string>
+    <string name="monitor_nmhc_catalyst">کاتالیست NMHC</string>
+    <string name="monitor_nox_scr">NOx / SCR</string>
+    <string name="monitor_boost_pressure">فشار توربو</string>
+    <string name="monitor_exhaust_gas_sensor">سنسور گاز اگزوز</string>
+    <string name="monitor_particulate_filter">فیلتر دوده (DPF)</string>
+    <string name="monitor_egr_vvt">EGR / زمان‌بندی متغیر سوپاپ</string>
+
+    <!-- Diagnostic report -->
+    <string name="report_share">گزارش عیب‌یابی (PDF)</string>
+    <string name="report_title">گزارش عیب‌یابی خودرو</string>
+    <string name="report_created">تاریخ تهیه: %1$s</string>
+    <string name="report_vehicle">خودرو</string>
+    <string name="report_protocol">پروتکل: %1$s</string>
+    <string name="report_codes">کدهای خطا</string>
+    <string name="report_footer">این گزارش با برنامه‌ی دیاگ باز خودرو از داده‌های استاندارد OBD-II خودرو تهیه شده و جایگزین بازدید کارشناس نیست.</string>
+    <string name="report_page">صفحه‌ی %1$d از %2$d</string>
+    <!-- Services -->
+    <string name="svc_engine_oil">روغن موتور</string>
+    <string name="svc_oil_filter">فیلتر روغن</string>
+    <string name="svc_air_filter">فیلتر هوا</string>
+    <string name="svc_cabin_filter">فیلتر کابین</string>
+    <string name="svc_fuel_filter">فیلتر بنزین</string>
+    <string name="svc_brake_pads">لنت ترمز</string>
+    <string name="svc_brake_fluid">روغن ترمز</string>
+    <string name="svc_coolant">ضدیخ</string>
+    <string name="svc_spark_plugs">شمع</string>
+    <string name="svc_timing_belt">تسمه تایم</string>
+    <string name="svc_tires">لاستیک</string>
+    <string name="svc_battery">باتری</string>
+    <string name="svc_transmission_oil">روغن گیربکس</string>
+    <string name="svc_wipers">تیغهٔ برف‌پاک‌کن</string>
+    <string name="svc_inspection">معاینهٔ فنی</string>
+    <string name="svc_insurance">بیمه</string>
+    <string name="svc_custom">سرویس دیگر</string>
+    <!-- Sections -->
+    <string name="section_diagnostics">عیب‌یابی</string>
+    <string name="section_services">سرویس‌ها</string>
+    <string name="section_settings">تنظیمات</string>
+    <!-- Garage -->
+    <string name="save">ذخیره</string>
+    <string name="delete">حذف</string>
+    <string name="unit_km">کیلومتر</string>
+    <string name="currency_default">تومان</string>
+    <string name="amount_with_currency">%1$s %2$s</string>
+    <string name="garage_empty_title">خودروی خود را اضافه کنید</string>
+    <string name="garage_empty_body">تعویض روغن، فیلترها، لنت، بیمه و بقیهٔ سرویس‌ها را دنبال کنید. برنامه از روی تاریخ و کیلومتری که رانندگی می‌کنید زمان هر سرویس را حساب می‌کند و به‌موقع یادآوری می‌کند. همهٔ اطلاعات فقط روی همین گوشی می‌ماند.</string>
+    <string name="vehicle_add">افزودن خودرو</string>
+    <string name="vehicle_edit">ویرایش خودرو</string>
+    <string name="vehicle_name">نام</string>
+    <string name="vehicle_model">مدل</string>
+    <string name="vehicle_year">سال ساخت</string>
+    <string name="vehicle_plate">پلاک</string>
+    <string name="vehicle_odometer">کیلومتر فعلی</string>
+    <string name="vehicle_monthly_km">کارکرد معمول در ماه (کیلومتر)</string>
+    <string name="vehicle_monthly_hint">تا وقتی کیلومترهای ثبت‌شده نشان دهند واقعاً چقدر رانندگی می‌کنید، از این عدد برای پیش‌بینی سرویس‌های کیلومتری استفاده می‌شود.</string>
+    <string name="vehicle_delete">حذف خودرو</string>
+    <string name="vehicle_delete_confirm">%1$s و همهٔ تاریخچهٔ سرویس آن حذف شود؟ این کار برگشت‌پذیر نیست.</string>
+    <string name="odometer_now">حدود %1$s کیلومتر</string>
+    <string name="usage_measured">حدود %1$s کیلومتر در ماه رانندگی می‌کنید (از روی کیلومترهای ثبت‌شده).</string>
+    <string name="usage_estimated">حدود %1$s کیلومتر در ماه (تخمین شما). هر از گاهی کیلومتر را ثبت کنید تا دقیق‌تر شود.</string>
+    <string name="odometer_update">ثبت کیلومتر</string>
+    <string name="odometer_title">کیلومتر فعلی خودرو</string>
+    <string name="reading_too_low">این عدد از کیلومتر ثبت‌شدهٔ قبلی کمتر است. کیلومترشمار فقط بالا می‌رود.</string>
+    <string name="reading_too_high">این عدد از کیلومتر ثبت‌شدهٔ بعدی این خودرو بیشتر است.</string>
+    <string name="saved">ذخیره شد</string>
+    <string name="save_failed">ذخیره نشد. بررسی کنید حافظهٔ گوشی جای خالی داشته باشد.</string>
+    <string name="field_required">لازم است</string>
+    <string name="field_number">یک عدد صحیح وارد کنید</string>
+    <string name="plan_title">برنامهٔ سرویس</string>
+    <string name="status_ok">مرتب</string>
+    <string name="status_soon">نزدیک است</string>
+    <string name="status_overdue">عقب افتاده</string>
+    <plurals name="days_left">
+        <item quantity="one">%1$s روز دیگر</item>
+        <item quantity="other">%1$s روز دیگر</item>
+    </plurals>
+    <plurals name="days_late">
+        <item quantity="one">%1$s روز گذشته</item>
+        <item quantity="other">%1$s روز گذشته</item>
+    </plurals>
+    <string name="due_today">موعدش امروز است</string>
+    <string name="km_left">%1$s کیلومتر مانده</string>
+    <string name="km_over">%1$s کیلومتر گذشته</string>
+    <string name="due_on">نوبت بعد: %1$s</string>
+    <string name="last_done">آخرین بار: %1$s</string>
+    <string name="last_done_km">آخرین بار: %1$s در %2$s کیلومتر</string>
+    <string name="never_recorded">هنوز ثبت نشده: آخرین بار کِی انجام شد؟</string>
+    <string name="mark_done">انجام شد</string>
+    <string name="plan_edit">فاصلهٔ سرویس</string>
+    <string name="plan_every_km">هر چند کیلومتر</string>
+    <string name="plan_every_months">هر چند ماه</string>
+    <string name="plan_interval_hint">هر کدام زودتر برسد ملاک است. اگر یکی را خالی بگذارید فقط دیگری حساب می‌شود.</string>
+    <string name="plan_tracked">یادآوری شود</string>
+    <string name="plan_add">افزودن سرویس</string>
+    <string name="plan_name">نام سرویس</string>
+    <string name="plan_delete">حذف سرویس</string>
+    <string name="paused_title">بدون یادآوری</string>
+    <string name="record_add">ثبت سرویس</string>
+    <string name="record_edit">سرویس انجام‌شده</string>
+    <string name="record_service">سرویس</string>
+    <string name="record_date">تاریخ</string>
+    <string name="record_km">کیلومتر</string>
+    <string name="record_cost">هزینه</string>
+    <string name="record_shop">تعمیرگاه</string>
+    <string name="record_note">یادداشت</string>
+    <string name="record_delete_confirm">این سرویس ثبت‌شده حذف شود؟</string>
+    <string name="history_title">تاریخچه</string>
+    <string name="history_empty">هنوز سرویسی ثبت نشده است.</string>
+    <string name="total_cost">جمع هزینه‌ها: %1$s</string>
+    <plurals name="critical_title">
+        <item quantity="one">%1$s سرویس مهم نیاز به رسیدگی دارد</item>
+        <item quantity="other">%1$s سرویس مهم نیاز به رسیدگی دارند</item>
+    </plurals>
+    <string name="critical_item">%1$s، %2$s</string>
+    <string name="date_day">روز</string>
+    <string name="date_month">ماه</string>
+    <string name="date_year">سال</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">ظاهر</string>
+    <string name="theme_mode">روشن یا تیره</string>
+    <string name="theme_system">مثل گوشی</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_palette">رنگ‌ها</string>
+    <string name="palette_firouzeh">فیروزه‌ای</string>
+    <string name="palette_lapis">لاجوردی</string>
+    <string name="palette_anar">اناری</string>
+    <string name="palette_pesteh">پسته‌ای</string>
+    <string name="palette_dynamic">از تصویر زمینه</string>
+    <string name="settings_language">زبان</string>
+    <string name="language_system">زبان گوشی</string>
+    <string name="settings_reminders">یادآوری سرویس‌ها</string>
+    <string name="reminders_switch">وقتی موعد سرویسی رسید خبرم کن</string>
+    <string name="reminders_hint">روزی یک بار روی همین گوشی و بدون اینترنت بررسی می‌شود. برای هر سرویس یک بار وقتی نزدیک شد و یک بار وقتی موعدش گذشت اعلان می‌گیرید.</string>
+    <string name="reminders_blocked">اعلان‌های این برنامه خاموش است؛ یادآوری‌ها فقط در بخش سرویس‌ها دیده می‌شوند.</string>
+    <string name="reminders_permission_title">اجازهٔ اعلان می‌دهید؟</string>
+    <string name="reminders_permission_body">برای یادآوری تعویض روغن، لنت ترمز، بیمه و سرویس‌های دیگر، برنامه باید بتواند اعلان نشان دهد. هیچ چیزی به اینترنت فرستاده نمی‌شود.</string>
+    <string name="continue_label">ادامه</string>
+    <string name="reminders_prompt_title">هیچ سرویسی را فراموش نکنید</string>
+    <string name="reminders_prompt_body">یادآوری را روشن کنید تا وقتی موعد سرویسی نزدیک است یا گذشته، اعلان بگیرید.</string>
+    <string name="reminders_turn_on">روشن کن</string>
+    <string name="settings_currency">واحد پول</string>
+    <string name="currency_hint">کنار هزینهٔ سرویس‌ها نشان داده می‌شود</string>
+    <string name="settings_backup">پشتیبان‌گیری</string>
+    <string name="backup_hint">همهٔ خودروها، برنامه‌ها و سوابق سرویس را در یک فایل ذخیره کنید و برای انتقال اطلاعات، آن را در گوشی دیگر بازیابی کنید.</string>
+    <string name="backup_export">ذخیرهٔ پشتیبان</string>
+    <string name="backup_import">بازیابی پشتیبان</string>
+    <string name="backup_confirm_title">اطلاعات جایگزین شود؟</string>
+    <string name="backup_confirm_body">فایل پشتیبان جای همهٔ خودروها، برنامه‌ها و سوابق سرویسِ این گوشی را می‌گیرد. این کار برگشت‌پذیر نیست.</string>
+    <string name="backup_replace">جایگزین کن</string>
+    <string name="backup_exported">پشتیبان ذخیره شد</string>
+    <string name="backup_export_failed">ذخیرهٔ پشتیبان ممکن نشد</string>
+    <string name="backup_imported">بازیابی شد. خودرو: %1$d، سرویس: %2$d</string>
+    <string name="backup_invalid">این فایل پشتیبانِ Open Car Diag نیست یا خراب است. چیزی تغییر نکرد.</string>
+    <string name="backup_too_new">این پشتیبان با نسخهٔ جدیدتری از برنامه ساخته شده است. اول برنامه را به‌روز کنید. چیزی تغییر نکرد.</string>
+    <string name="backup_read_failed">خواندن فایل ممکن نشد. چیزی تغییر نکرد.</string>
+    <string name="settings_offline">همه چیز فقط روی همین گوشی ذخیره می‌شود و بدون اینترنت کار می‌کند.</string>
+
+    <!-- Reminder notification -->
+    <string name="reminder_channel">یادآوری سرویس‌ها</string>
+    <string name="reminder_channel_description">تعویض روغن، لنت ترمز، بیمه و سرویس‌های دیگری که موعدشان رسیده است</string>
+    <plurals name="reminder_title">
+        <item quantity="one">%1$d سرویس نیاز به رسیدگی دارد</item>
+        <item quantity="other">%1$d سرویس نیاز به رسیدگی دارد</item>
+    </plurals>
+    <string name="reminder_line">%1$s · %2$s: %3$s</string>
+    <string name="reminder_more">موارد بیشتر در بخش سرویس‌ها</string>
+</resources>

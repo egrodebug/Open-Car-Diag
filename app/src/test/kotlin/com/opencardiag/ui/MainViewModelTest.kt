@@ -3,6 +3,7 @@ package com.opencardiag.ui
 import com.google.common.truth.Truth.assertThat
 import com.opencardiag.core.obd.elm.ElmProtocol
 import com.opencardiag.core.obd.log.TrafficLog
+import com.opencardiag.core.obd.obd.ReadinessMonitor
 import com.opencardiag.core.obd.transport.DemoVehicle
 import com.opencardiag.core.obd.transport.ObdTransport
 import com.opencardiag.core.obd.transport.ScriptedTransport
@@ -13,6 +14,9 @@ import com.opencardiag.data.DashboardLayout
 import com.opencardiag.data.DashboardSettings
 import com.opencardiag.data.LogStore
 import com.opencardiag.data.TransportFactory
+import com.opencardiag.data.WifiEndpoint
+import com.opencardiag.report.DiagnosticReport
+import com.opencardiag.report.ReportStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +75,15 @@ private class FakeLogStore : LogStore {
     }
 }
 
+private class FakeReportStore : ReportStore {
+    val saved = mutableListOf<DiagnosticReport>()
+
+    override suspend fun save(report: DiagnosticReport): String {
+        saved += report
+        return "content://test/diagnostic-report.pdf"
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
     private val dispatcher = StandardTestDispatcher()
@@ -82,11 +95,20 @@ class MainViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private val logStore = FakeLogStore()
+    private val reportStore = FakeReportStore()
 
     private fun TestScope.viewModel(
         factory: FakeTransportFactory = FakeTransportFactory(),
         settings: FakeDashboardSettings = FakeDashboardSettings(),
-    ) = MainViewModel(factory, settings, logStore, backgroundScope, clock = { testScheduler.currentTime })
+    ) = MainViewModel(
+        factory,
+        settings,
+        logStore,
+        reportStore,
+        backgroundScope,
+        clock = { testScheduler.currentTime },
+        wallClock = { REPORT_TIME },
+    )
 
     private fun TestScope.connectedDemo(
         factory: FakeTransportFactory = FakeTransportFactory(),
@@ -228,7 +250,7 @@ class MainViewModelTest {
             val state = viewModel.uiState.value
 
             assertThat(state.connection)
-                .isEqualTo(ConnectionUi.Connected(null, ElmProtocol.ISO_14230_4_KWP_FAST.displayName))
+                .isEqualTo(ConnectionUi.Connected(null, ElmProtocol.ISO_14230_4_KWP_FAST.displayName, LinkKind.DEMO))
             assertThat(state.live.map { it.key }).containsAtLeast("engine_rpm", "coolant_temp", "module_voltage")
             assertThat(state.live.map { it.key }).doesNotContain("oil_temp")
             assertThat(state.live.all { it.value == null }).isTrue()
@@ -281,6 +303,47 @@ class MainViewModelTest {
             assertThat(frame?.cause?.value).isEqualTo("P0133")
             assertThat(frame?.values?.associate { it.key to it.value })
                 .containsAtLeast("engine_rpm", 2350.0, "coolant_temp", 95.0)
+        }
+
+    @Test
+    fun `trouble code tab shows readiness monitors`() =
+        runTest(dispatcher) {
+            val viewModel = connectedDemo()
+            viewModel.onEvent(MainEvent.SelectTab(MainTab.DTC))
+            advanceUntilIdle()
+
+            val readiness = viewModel.uiState.value.dtc.readiness
+            assertThat(readiness.filterNot { it.complete }.map { it.monitor })
+                .containsExactly(ReadinessMonitor.EVAPORATIVE_SYSTEM)
+            assertThat(readiness.map { it.monitor }).contains(ReadinessMonitor.CATALYST)
+            assertThat(viewModel.uiState.value.dtc.diesel).isFalse()
+        }
+
+    @Test
+    fun `report is offered only after reading codes and carries what was read`() =
+        runTest(dispatcher) {
+            val viewModel = connectedDemo()
+            viewModel.onEvent(MainEvent.ShareReport)
+            advanceUntilIdle()
+            assertThat(reportStore.saved).isEmpty()
+            assertThat(viewModel.uiState.value.share).isNull()
+            assertThat(viewModel.uiState.value.message).isEqualTo(UserMessage.SAVE_FAILED)
+
+            viewModel.onEvent(MainEvent.SelectTab(MainTab.DTC))
+            advanceUntilIdle()
+            viewModel.onEvent(MainEvent.ShareReport)
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.share)
+                .isEqualTo(ShareRequest("content://test/diagnostic-report.pdf", "application/pdf"))
+            val report = reportStore.saved.single()
+            assertThat(report.createdAtMillis).isEqualTo(REPORT_TIME)
+            assertThat(report.vin).isEqualTo("NAA99999999999999")
+            assertThat(report.stored.map { it.value }).containsExactly("P0133", "P0301")
+            assertThat(report.milOn).isTrue()
+            assertThat(report.readiness).isNotEmpty()
+            assertThat(report.freezeFrame?.cause?.value).isEqualTo("P0133")
+            assertThat(report.adapterName).isNull()
         }
 
     @Test
@@ -344,15 +407,17 @@ class MainViewModelTest {
             viewModel.onEvent(MainEvent.ShareLog)
             advanceUntilIdle()
 
-            assertThat(viewModel.uiState.value.shareLogUri).isEqualTo("content://test/adapter-log.txt")
+            assertThat(
+                viewModel.uiState.value.share,
+            ).isEqualTo(ShareRequest("content://test/adapter-log.txt", "text/plain"))
             val text = logStore.saved.orEmpty()
             assertThat(text).contains("# source demo")
             assertThat(text).contains("> ATZ")
             assertThat(text).contains("! timeout after")
             assertThat(text).contains("# connection failed: ADAPTER_NO_ANSWER")
 
-            viewModel.onEvent(MainEvent.LogShareHandled)
-            assertThat(viewModel.uiState.value.shareLogUri).isNull()
+            viewModel.onEvent(MainEvent.ShareHandled)
+            assertThat(viewModel.uiState.value.share).isNull()
         }
 
     @Test
@@ -405,8 +470,8 @@ class MainViewModelTest {
             val viewModel = connectedDemo(FakeTransportFactory { ScriptedTransport { null } })
             viewModel.onEvent(MainEvent.ShareLog)
             advanceUntilIdle()
-            assertThat(viewModel.uiState.value.message).isEqualTo(UserMessage.LOG_SAVE_FAILED)
-            assertThat(viewModel.uiState.value.shareLogUri).isNull()
+            assertThat(viewModel.uiState.value.message).isEqualTo(UserMessage.SAVE_FAILED)
+            assertThat(viewModel.uiState.value.share).isNull()
         }
 
     @Test
@@ -440,6 +505,25 @@ class MainViewModelTest {
         }
 
     @Test
+    fun `wifi adapter connects with its address shown, and an unreachable one is reported as a wifi failure`() =
+        runTest(dispatcher) {
+            val wifi = ConnectionSource.Wifi(WifiEndpoint.DEFAULT_HOST, WifiEndpoint.DEFAULT_PORT)
+            val factory = FakeTransportFactory().apply { failOpen = true }
+            val viewModel = viewModel(factory)
+            viewModel.onEvent(MainEvent.Connect(wifi))
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.connection).isEqualTo(ConnectionUi.Failed(ConnectFailure.WIFI))
+
+            factory.failOpen = false
+            viewModel.onEvent(MainEvent.Retry)
+            advanceUntilIdle()
+            val connected = viewModel.uiState.value.connection as ConnectionUi.Connected
+            assertThat(connected.adapterName).isEqualTo("192.168.0.10:35000")
+            assertThat(connected.link).isEqualTo(LinkKind.WIFI)
+            viewModel.stopPolling()
+        }
+
+    @Test
     fun `adapter that stops answering during live data is reported as lost`() =
         runTest(dispatcher) {
             val demo = DemoVehicle()
@@ -467,6 +551,14 @@ class MainViewModelTest {
             val sent = factory.opened.single().sentCommands
             assertThat(sent.first { it.startsWith("ATSP") }).isEqualTo("ATSP6")
             assertThat(viewModel.uiState.value.connection)
-                .isEqualTo(ConnectionUi.Connected("OBDII", ElmProtocol.ISO_15765_4_CAN_11BIT_500K.displayName))
+                .isEqualTo(
+                    ConnectionUi.Connected(
+                        "OBDII",
+                        ElmProtocol.ISO_15765_4_CAN_11BIT_500K.displayName,
+                        LinkKind.BLUETOOTH,
+                    ),
+                )
         }
 }
+
+private const val REPORT_TIME = 1_765_000_000_000L

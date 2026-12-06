@@ -3,15 +3,18 @@ package com.opencardiag.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,12 +30,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.opencardiag.R
 import com.opencardiag.core.obd.obd.DtcCode
+import com.opencardiag.core.obd.obd.MonitorReadiness
+import com.opencardiag.core.obd.obd.ReadinessMonitor
 import com.opencardiag.ui.theme.LocalStatusColors
 import com.opencardiag.ui.theme.OcdTheme
 import com.opencardiag.ui.theme.Spacing
@@ -56,12 +62,23 @@ fun DtcContent(
                     .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
                 Button(onClick = { onEvent(MainEvent.ReadDtcs) }, enabled = !dtc.loading) {
                     Text(stringResource(R.string.read_codes))
                 }
                 OutlinedButton(onClick = { onEvent(MainEvent.RequestClear) }, enabled = dtc.loaded && !dtc.loading) {
                     Text(stringResource(R.string.clear_codes))
+                }
+                OutlinedButton(onClick = { onEvent(MainEvent.ShareReport) }, enabled = dtc.loaded && !dtc.loading) {
+                    Icon(
+                        painterResource(R.drawable.ic_share),
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Text(stringResource(R.string.report_share), modifier = Modifier.padding(start = Spacing.sm))
                 }
             }
 
@@ -83,6 +100,7 @@ fun DtcContent(
                 dtc.loaded -> {
                     StatusCard(milOn = dtc.milOn, hasCodes = dtc.stored.isNotEmpty())
                     VinRow(dtc.vin)
+                    ReadinessCard(dtc.readiness, dtc.diesel)
                     CodeSection(stringResource(R.string.stored_codes), dtc.stored, descriptions)
                     if (dtc.stored.isEmpty()) Text(stringResource(R.string.no_stored_codes))
                     if (dtc.pending.isNotEmpty()) {
@@ -211,6 +229,78 @@ private fun CodeCard(
     }
 }
 
+/** Readiness monitors: summary first, then one row per monitor with icon and text, never color alone. */
+@Composable
+private fun ReadinessCard(
+    readiness: List<MonitorReadiness>,
+    diesel: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val incomplete = readiness.count { !it.complete }
+    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Text(stringResource(R.string.readiness_title), style = MaterialTheme.typography.titleMedium)
+            val summary =
+                when {
+                    readiness.isEmpty() -> {
+                        stringResource(R.string.readiness_none)
+                    }
+
+                    incomplete == 0 -> {
+                        pluralStringResource(
+                            R.plurals.readiness_all_complete,
+                            readiness.size,
+                            readiness.size,
+                        )
+                    }
+
+                    else -> {
+                        pluralStringResource(R.plurals.readiness_incomplete, incomplete, incomplete, readiness.size)
+                    }
+                }
+            Text(summary, style = MaterialTheme.typography.bodyMedium)
+            if (diesel) {
+                Text(
+                    stringResource(R.string.readiness_diesel),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            readiness.forEach { MonitorRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun MonitorRow(
+    item: MonitorReadiness,
+    modifier: Modifier = Modifier,
+) {
+    val accent = MaterialTheme.colorScheme.tertiary
+    Row(
+        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(if (item.complete) R.drawable.ic_check_circle else R.drawable.ic_warning),
+            contentDescription = null,
+            tint = if (item.complete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.size(ButtonDefaults.IconSize),
+        )
+        Text(
+            stringResource(Labels.monitor(item.monitor)),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(if (item.complete) R.string.readiness_complete else R.string.readiness_not_complete),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (item.complete) MaterialTheme.colorScheme.onSurfaceVariant else accent,
+        )
+    }
+}
+
 /** Mode 02 snapshot: one label / value row per PID, with the cause code and a note that clearing erases it. */
 @Composable
 private fun FreezeFrameCard(
@@ -280,6 +370,12 @@ private fun DtcPreview() {
                                     LiveItem("coolant_temp", "°C", 95.0),
                                     LiveItem("vehicle_speed", "km/h", 62.0),
                                 ),
+                        ),
+                    readiness =
+                        listOf(
+                            MonitorReadiness(ReadinessMonitor.MISFIRE, complete = true),
+                            MonitorReadiness(ReadinessMonitor.CATALYST, complete = true),
+                            MonitorReadiness(ReadinessMonitor.EVAPORATIVE_SYSTEM, complete = false),
                         ),
                 ),
             showClearConfirm = false,

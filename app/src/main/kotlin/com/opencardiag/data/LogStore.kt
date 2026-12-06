@@ -60,14 +60,15 @@ class FileLogStore(
         const val LOG_DIR = "logs"
         const val LOG_FILE = "adapter-log.txt"
 
-        /** A chooser for sending the log; the receiving app gets read access to this one file only. */
+        /** A chooser for sending a saved file; the receiving app gets read access to this one file only. */
         fun shareIntent(
             uri: String,
+            mimeType: String,
             chooserTitle: String,
         ): Intent {
             val send =
                 Intent(Intent.ACTION_SEND)
-                    .setType("text/plain")
+                    .setType(mimeType)
                     .putExtra(Intent.EXTRA_STREAM, uri.toUri())
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             return Intent.createChooser(send, chooserTitle)

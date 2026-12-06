@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Only for the window before Compose draws; all UI colors live in ui/theme/Color.kt. -->
-    <color name="window_background">#FF101418</color>
-    <color name="launcher_background">#FF0B3D5C</color>
+    <!-- Only for the window before Compose draws and the launcher icon; UI colors live in ui/theme/Theme.kt. -->
+    <color name="window_background">#FF0B1215</color>
+    <!-- Deep turquoise dial with a white gauge and a saffron needle. -->
+    <color name="launcher_background">#FF00504A</color>
     <color name="launcher_foreground">#FFFFFFFF</color>
+    <color name="launcher_accent">#FFFFB95C</color>
 </resources>

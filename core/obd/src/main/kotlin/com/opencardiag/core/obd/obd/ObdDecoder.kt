@@ -2,7 +2,45 @@ package com.opencardiag.core.obd.obd
 
 data class PidValue(val definition: PidDefinition, val value: Double)
 
-data class MonitorStatus(val milOn: Boolean, val dtcCount: Int)
+/**
+ * Mode 01 PID 01. [monitors] lists only the readiness monitors this ECU supports, in SAE J1979 bit order;
+ * an inspection station wants them all [MonitorReadiness.complete].
+ */
+data class MonitorStatus(
+    val milOn: Boolean,
+    val dtcCount: Int,
+    val compressionIgnition: Boolean = false,
+    val monitors: List<MonitorReadiness> = emptyList(),
+) {
+    val allComplete: Boolean get() = monitors.all { it.complete }
+}
+
+data class MonitorReadiness(val monitor: ReadinessMonitor, val complete: Boolean)
+
+/** OBD-II readiness monitors. [continuous] ones run all the time; the others need a particular drive cycle. */
+enum class ReadinessMonitor(val continuous: Boolean = false) {
+    MISFIRE(continuous = true),
+    FUEL_SYSTEM(continuous = true),
+    COMPONENTS(continuous = true),
+
+    // Spark ignition (petrol, CNG).
+    CATALYST,
+    HEATED_CATALYST,
+    EVAPORATIVE_SYSTEM,
+    SECONDARY_AIR,
+    AC_REFRIGERANT,
+    OXYGEN_SENSOR,
+    OXYGEN_SENSOR_HEATER,
+    EGR_SYSTEM,
+
+    // Compression ignition (diesel).
+    NMHC_CATALYST,
+    NOX_SCR,
+    BOOST_PRESSURE,
+    EXHAUST_GAS_SENSOR,
+    PARTICULATE_FILTER,
+    EGR_VVT,
+}
 
 /**
  * Engine values the ECU stored when it set [cause] (mode 02, frame 0). [cause] is null when the ECU stored a frame
@@ -71,11 +109,55 @@ object ObdDecoder {
         frame: Int = 0,
     ): Set<Int> = supportedFromBitmaps(basePid, payloads, intArrayOf(MODE_02_RESPONSE, basePid, frame))
 
-    /** Mode 01 PID 01: MIL lamp and number of stored confirmed DTCs. */
+    /**
+     * Mode 01 PID 01: MIL lamp, number of stored confirmed DTCs and readiness monitors. Byte B bits 0–2 say which
+     * continuous monitors exist and bits 4–6 which are still *incomplete*; bit 3 selects diesel. Bytes C and D do the
+     * same for the eight non-continuous monitors, whose meaning depends on the ignition type.
+     */
     fun decodeMonitorStatus(payloads: List<ByteArray>): MonitorStatus? {
         val data = firstData(payloads, intArrayOf(MODE_01_RESPONSE, 0x01), 4) ?: return null
-        return MonitorStatus(milOn = data[0] and 0x80 != 0, dtcCount = data[0] and 0x7F)
+        val (a, b, c, d) = data
+        val diesel = b and 0x08 != 0
+        val monitors = mutableListOf<MonitorReadiness>()
+        CONTINUOUS.forEachIndexed { bit, monitor ->
+            if (b and (1 shl bit) != 0) monitors += MonitorReadiness(monitor, complete = b and (0x10 shl bit) == 0)
+        }
+        (if (diesel) DIESEL else SPARK).forEachIndexed { bit, monitor ->
+            if (monitor != null && c and (1 shl bit) != 0) {
+                monitors += MonitorReadiness(monitor, complete = d and (1 shl bit) == 0)
+            }
+        }
+        return MonitorStatus(milOn = a and 0x80 != 0, dtcCount = a and 0x7F, diesel, monitors)
     }
+
+    private val CONTINUOUS =
+        listOf(ReadinessMonitor.MISFIRE, ReadinessMonitor.FUEL_SYSTEM, ReadinessMonitor.COMPONENTS)
+
+    /** Bytes C/D, bit 0 first. */
+    private val SPARK =
+        listOf(
+            ReadinessMonitor.CATALYST,
+            ReadinessMonitor.HEATED_CATALYST,
+            ReadinessMonitor.EVAPORATIVE_SYSTEM,
+            ReadinessMonitor.SECONDARY_AIR,
+            ReadinessMonitor.AC_REFRIGERANT,
+            ReadinessMonitor.OXYGEN_SENSOR,
+            ReadinessMonitor.OXYGEN_SENSOR_HEATER,
+            ReadinessMonitor.EGR_SYSTEM,
+        )
+
+    /** Bits 2 and 4 are reserved for diesel. */
+    private val DIESEL =
+        listOf(
+            ReadinessMonitor.NMHC_CATALYST,
+            ReadinessMonitor.NOX_SCR,
+            null,
+            ReadinessMonitor.BOOST_PRESSURE,
+            null,
+            ReadinessMonitor.EXHAUST_GAS_SENSOR,
+            ReadinessMonitor.PARTICULATE_FILTER,
+            ReadinessMonitor.EGR_VVT,
+        )
 
     /**
      * Mode 09 PID 02 (VIN). Supports CAN (`49 02 01` + 17 ASCII bytes, after ISO-TP reassembly) and K-Line

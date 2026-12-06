@@ -20,29 +20,54 @@ class DemoVehicle {
         reads[cmd] = tick + 1
         return when {
             cmd == "ATZ" -> "ELM327 v1.5"
+
             cmd == "ATDPN" -> "A5"
+
             cmd.startsWith("AT") -> "OK"
+
             cmd == "0100" -> "41 00 BE 3E B8 11"
+
             cmd == "0120" -> "41 20 80 00 00 01"
+
             cmd == "0140" -> "41 40 40 00 00 00"
-            cmd == "0101" -> if (codesCleared) "41 01 00 07 E5 00" else "41 01 82 07 E5 00"
+
+            // Clearing codes also resets the non-continuous monitors; before that only EVAP is still incomplete.
+            cmd == "0101" -> if (codesCleared) "41 01 00 07 E5 E5" else "41 01 82 07 E5 04"
+
             cmd == "0104" -> hex(0x04, 60 + wobble(10))
+
             cmd == "0105" -> hex(0x05, 40 + 88 + wobble(2))
+
             cmd == "0106" -> hex(0x06, 128 + 3 + wobble(4))
+
             cmd == "0107" -> hex(0x07, 128 - 4)
+
             cmd == "010B" -> hex(0x0B, 35 + wobble(5))
+
             cmd == "010C" -> rpm(820 + wobble(60))
+
             cmd == "010D" -> hex(0x0D, 0)
+
             cmd == "010E" -> hex(0x0E, 128 + 20 + wobble(4))
+
             cmd == "010F" -> hex(0x0F, 40 + 32 + wobble(1))
+
             cmd == "0111" -> hex(0x11, 4)
+
             cmd == "0114" -> fmt("41 14 %02X 80", 90 + wobble(60))
+
             cmd == "0142" -> fmt("41 42 37 %02X", 0x6E + wobble(10))
+
             cmd == "0902" -> DEMO_VIN_LINES.joinToString("\r")
+
             cmd.startsWith("02") -> freezeFrame(cmd)
+
             cmd == "03" -> if (codesCleared) "43 00 00 00 00 00 00" else "43 01 33 03 01 00 00"
+
             cmd == "07" -> "43 00 00 00 00 00 00".replaceFirst("43", "47")
+
             cmd == "04" -> "44".also { codesCleared = true }
+
             else -> "NO DATA"
         }
     }

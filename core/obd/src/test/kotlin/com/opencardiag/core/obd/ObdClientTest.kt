@@ -5,8 +5,8 @@ import com.opencardiag.core.obd.elm.ElmProtocol
 import com.opencardiag.core.obd.elm.ElmResponse
 import com.opencardiag.core.obd.elm.ElmSession
 import com.opencardiag.core.obd.obd.DtcKind
-import com.opencardiag.core.obd.obd.MonitorStatus
 import com.opencardiag.core.obd.obd.Pids
+import com.opencardiag.core.obd.obd.ReadinessMonitor
 import com.opencardiag.core.obd.transport.DemoVehicle
 import com.opencardiag.core.obd.transport.ScriptedTransport
 import com.opencardiag.core.obd.vehicle.IranianEcuCatalog
@@ -31,18 +31,22 @@ class ObdClientTest {
             assertThat(rpm.value.value).isWithin(60.0).of(820.0)
             assertThat(client.readPid(Pids.OIL_TEMP)).isEqualTo(ObdResult.NotSupported)
 
-            assertThat(
-                client.readMonitorStatus(),
-            ).isEqualTo(ObdResult.Success(MonitorStatus(milOn = true, dtcCount = 2)))
+            val before = (client.readMonitorStatus() as ObdResult.Success).value
+            assertThat(before.milOn).isTrue()
+            assertThat(before.dtcCount).isEqualTo(2)
+            assertThat(before.monitors.filterNot { it.complete }.map { it.monitor })
+                .containsExactly(ReadinessMonitor.EVAPORATIVE_SYSTEM)
             val codes = client.readDtcs() as ObdResult.Success
             assertThat(codes.value.map { it.value }).containsExactly("P0133", "P0301").inOrder()
             assertThat(client.readVin()).isEqualTo(ObdResult.Success("NAA99999999999999"))
 
             assertThat(client.clearDtcs()).isEqualTo(ObdResult.Success(Unit))
             assertThat((client.readDtcs() as ObdResult.Success).value).isEmpty()
-            assertThat(
-                client.readMonitorStatus(),
-            ).isEqualTo(ObdResult.Success(MonitorStatus(milOn = false, dtcCount = 0)))
+            val after = (client.readMonitorStatus() as ObdResult.Success).value
+            assertThat(after.milOn).isFalse()
+            assertThat(after.dtcCount).isEqualTo(0)
+            // Clearing codes resets the drive-cycle monitors.
+            assertThat(after.allComplete).isFalse()
         }
 
     @Test

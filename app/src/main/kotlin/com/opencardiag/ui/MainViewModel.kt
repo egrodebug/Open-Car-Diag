@@ -19,6 +19,9 @@ import com.opencardiag.data.DashboardLayout
 import com.opencardiag.data.DashboardSettings
 import com.opencardiag.data.LogStore
 import com.opencardiag.data.TransportFactory
+import com.opencardiag.data.adapterName
+import com.opencardiag.report.ReportStore
+import com.opencardiag.report.reportOrThrow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,13 +38,16 @@ import java.io.IOException
  *
  * @param externalScope application-lifetime scope, used only to close the link after this ViewModel is cleared.
  * @param clock monotonic milliseconds, for the live chart's time axis.
+ * @param wallClock epoch milliseconds, for the report date.
  */
 class MainViewModel(
     private val transportFactory: TransportFactory,
     private val dashboardSettings: DashboardSettings,
     private val logStore: LogStore,
+    private val reportStore: ReportStore,
     private val externalScope: CoroutineScope,
     private val clock: () -> Long,
+    private val wallClock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val state = MutableStateFlow(MainUiState(availability = transportFactory.availability()))
     val uiState: StateFlow<MainUiState> = state.asStateFlow()
@@ -94,8 +100,9 @@ class MainViewModel(
             MainEvent.ConfirmClear -> clearDtcs()
             MainEvent.DismissClear -> state.update { it.copy(showClearConfirm = false) }
             MainEvent.MessageShown -> state.update { it.copy(message = null) }
-            MainEvent.ShareLog -> shareLog()
-            MainEvent.LogShareHandled -> state.update { it.copy(shareLogUri = null) }
+            MainEvent.ShareLog -> share(MIME_TEXT) { logStore.save(log, sourceKind(lastSource)) }
+            MainEvent.ShareReport -> share(MIME_PDF) { reportStore.save(state.value.reportOrThrow(wallClock())) }
+            MainEvent.ShareHandled -> state.update { it.copy(share = null) }
         }
     }
 
@@ -120,7 +127,7 @@ class MainViewModel(
                         transportFactory.open(source)
                     } catch (e: IOException) {
                         log.note("opening the link failed: ${e.javaClass.simpleName}")
-                        fail(ConnectFailure.BLUETOOTH)
+                        fail(if (source is ConnectionSource.Wifi) ConnectFailure.WIFI else ConnectFailure.BLUETOOTH)
                         return@launch
                     }
                 transport = opened
@@ -163,7 +170,8 @@ class MainViewModel(
             it.copy(
                 connection =
                     ConnectionUi.Connected(
-                        adapterName = (source as? ConnectionSource.Bluetooth)?.adapter?.name,
+                        adapterName = source.adapterName,
+                        link = linkKind(source),
                         protocolName = link.protocol.displayName,
                     ),
             )
@@ -260,7 +268,7 @@ class MainViewModel(
                     return@launch
                 }
                 val pending = (obd.readDtcs(DtcKind.PENDING) as? ObdResult.Success)?.value.orEmpty()
-                val milOn = (obd.readMonitorStatus() as? ObdResult.Success)?.value?.milOn
+                val monitors = (obd.readMonitorStatus() as? ObdResult.Success)?.value
                 val vin = state.value.dtc.vin ?: (obd.readVin() as? ObdResult.Success)?.value
                 // Without codes there is no frame; skipping it saves several slow K-Line requests.
                 val frame =
@@ -278,7 +286,9 @@ class MainViewModel(
                                 loaded = true,
                                 stored = stored.value,
                                 pending = pending - stored.value.toSet(),
-                                milOn = milOn,
+                                milOn = monitors?.milOn,
+                                readiness = monitors?.monitors.orEmpty(),
+                                diesel = monitors?.compressionIgnition == true,
                                 vin = vin,
                                 freezeFrame = frame?.toUi(),
                             ),
@@ -318,18 +328,26 @@ class MainViewModel(
         }
     }
 
-    /** Saves on the store's dispatcher; the UI opens the share sheet when [MainUiState.shareLogUri] is set. */
-    private fun shareLog() {
-        val source = sourceKind(lastSource)
+    /** Saves on the store's dispatcher; the UI opens the share sheet when [MainUiState.share] is set. */
+    private fun share(
+        mimeType: String,
+        save: suspend () -> String,
+    ) {
         viewModelScope.launch {
             val uri =
                 try {
-                    logStore.save(log, source)
+                    save()
                 } catch (e: IOException) {
                     null
                 }
             state.update {
-                if (uri == null) it.copy(message = UserMessage.LOG_SAVE_FAILED) else it.copy(shareLogUri = uri)
+                if (uri ==
+                    null
+                ) {
+                    it.copy(message = UserMessage.SAVE_FAILED)
+                } else {
+                    it.copy(share = ShareRequest(uri, mimeType))
+                }
             }
         }
     }
@@ -367,6 +385,8 @@ class MainViewModel(
 
     companion object {
         const val LIVE_CYCLE_PAUSE_MS = 250L
+        const val MIME_TEXT = "text/plain"
+        const val MIME_PDF = "application/pdf"
         const val MAX_CONSECUTIVE_TIMEOUTS = 3
 
         /** Default dashboard order: most glanceable first. Only the PIDs the car reports are shown. */
@@ -397,4 +417,16 @@ class MainViewModel(
 /** The kind of source only: the log never names the adapter or its address. */
 private fun sourceKind(
     source: ConnectionSource?,
-): String = if (source is ConnectionSource.Bluetooth) "bluetooth" else "demo"
+): String =
+    when (source) {
+        is ConnectionSource.Bluetooth -> "bluetooth"
+        is ConnectionSource.Wifi -> "wifi"
+        else -> "demo"
+    }
+
+private fun linkKind(source: ConnectionSource): LinkKind =
+    when (source) {
+        ConnectionSource.Demo -> LinkKind.DEMO
+        is ConnectionSource.Bluetooth -> LinkKind.BLUETOOTH
+        is ConnectionSource.Wifi -> LinkKind.WIFI
+    }
