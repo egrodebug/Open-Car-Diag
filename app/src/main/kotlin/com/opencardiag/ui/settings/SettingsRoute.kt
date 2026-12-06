@@ -13,12 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.opencardiag.R
 import com.opencardiag.data.LanguageSettings
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 private const val BACKUP_MIME = "application/json"
@@ -100,10 +102,12 @@ private fun SettingsSnackbar(
             SettingsMessage.ImportTooNew -> stringResource(R.string.backup_too_new)
             SettingsMessage.ImportFailed -> stringResource(R.string.backup_read_failed)
         }
+    // Shown in its own scope: marking the message shown changes this effect's key, which would cancel it mid-show.
+    val scope = rememberCoroutineScope()
     LaunchedEffect(message) {
         if (text != null) {
+            scope.launch { hostState.showSnackbar(text) }
             onShown()
-            hostState.showSnackbar(text)
         }
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ import com.opencardiag.ui.settings.SettingsRoute
 import com.opencardiag.ui.settings.SettingsViewModel
 import com.opencardiag.ui.settings.notificationSettingsIntent
 import com.opencardiag.ui.settings.rememberReminderControl
+import kotlinx.coroutines.launch
 
 /** From this width (landscape phones, tablets) the sections move to a side rail, leaving more height for data. */
 private val RailMinWidth = 600.dp
@@ -178,10 +180,12 @@ private fun ServicesSnackbar(
             ServicesMessage.SAVE_FAILED -> stringResource(R.string.save_failed)
             else -> null
         }
+    // Shown in its own scope: marking the message shown changes this effect's key, which would cancel it mid-show.
+    val scope = rememberCoroutineScope()
     LaunchedEffect(text) {
         if (text != null) {
+            scope.launch { hostState.showSnackbar(text) }
             onShown()
-            hostState.showSnackbar(text)
         }
     }
 }
