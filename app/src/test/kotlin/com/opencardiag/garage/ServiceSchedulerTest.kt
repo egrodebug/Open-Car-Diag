@@ -184,4 +184,17 @@ class ServiceSchedulerTest {
         val due = ServiceScheduler.due(data, car(), DAY0)
         assertThat(due.map { it.plan.id }).containsExactly("overdue", "ok").inOrder()
     }
+
+    /** Regression: backdating insurance a year made every never-recorded service overdue (found on the emulator). */
+    @Test
+    fun `an old record of one service does not move the start of the others`() {
+        val plans = listOf(plan(months = 12, id = "insurance"), plan(months = 6, id = "never done"))
+        val records = listOf(done(DAY0 - 400, 50_000, "insurance"))
+        val data = GarageData(vehicles = listOf(car()), plans = plans, records = records)
+        val due = ServiceScheduler.due(data, car(), DAY0).associateBy { it.plan.id }
+        assertThat(due.getValue("insurance").status).isEqualTo(DueStatus.OVERDUE)
+        val never = due.getValue("never done")
+        assertThat(never.status).isEqualTo(DueStatus.OK)
+        assertThat(never.dueDay).isEqualTo(LocalDate.ofEpochDay(DAY0).plusMonths(6).toEpochDay())
+    }
 }

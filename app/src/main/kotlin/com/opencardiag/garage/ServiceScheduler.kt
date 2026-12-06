@@ -105,7 +105,9 @@ object ServiceScheduler {
         val records = data.recordsOf(vehicle.id)
         val readings = readings(vehicle, records)
         val rate = usage(vehicle, readings)
-        val car = CarState(readings, rate, estimatedKm(readings, rate, today), today)
+        // A service never recorded counts from when the car was added, not from an older record of another service.
+        val tracked = vehicle.readings.minOfOrNull { it.epochDay } ?: readings.firstOrNull()?.epochDay
+        val car = CarState(readings, rate, estimatedKm(readings, rate, today), today, tracked)
         return data
             .plansOf(vehicle.id)
             .filter { it.enabled && (it.intervalKm != null || it.intervalMonths != null) }
@@ -119,13 +121,14 @@ object ServiceScheduler {
         val rate: UsageRate,
         val nowKm: Int?,
         val today: Long,
+        val trackedSince: Long?,
     ) {
         fun due(
             plan: ServicePlan,
             history: List<ServiceRecord>,
         ): ServiceDue {
             val last = history.maxWithOrNull(compareBy({ it.epochDay }, { it.odometerKm }))
-            val baseDay = last?.epochDay ?: readings.firstOrNull()?.epochDay
+            val baseDay = last?.epochDay ?: trackedSince
             // A record without km: the odometer that day is estimated from the readings before it.
             val baseKm = last?.odometerKm ?: baseDay?.let(::kmOn)
 
