@@ -348,6 +348,13 @@
     <string name="backup_invalid">This file isn\'t an Open Car Diag backup, or it is damaged. Nothing was changed.</string>
     <string name="backup_too_new">This backup comes from a newer version of the app. Update the app first. Nothing was changed.</string>
     <string name="backup_read_failed">Couldn\'t read the file. Nothing was changed.</string>
+    <string name="settings_contact">Contact us</string>
+    <string name="contact_hint">Found a problem, have an idea, or want to reach me directly? Send an email. For adapter connection problems, also use "Share raw adapter log" in Diagnostics and send the file to the same address.</string>
+    <string name="contact_email_send">Send email</string>
+    <string name="contact_email_copy">Copy address</string>
+    <string name="contact_mail_subject">Open Car Diag: problem report or contact</string>
+    <string name="contact_no_mail_app">No email app found. Copy the address instead.</string>
+    <string name="contact_copied">Email address copied</string>
     <string name="settings_offline">Everything is stored only on this phone and works without internet.</string>
 
     <!-- Reminder notification -->

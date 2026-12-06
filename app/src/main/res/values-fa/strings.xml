@@ -345,6 +345,13 @@
     <string name="backup_invalid">این فایل پشتیبانِ Open Car Diag نیست یا خراب است. چیزی تغییر نکرد.</string>
     <string name="backup_too_new">این پشتیبان با نسخهٔ جدیدتری از برنامه ساخته شده است. اول برنامه را به‌روز کنید. چیزی تغییر نکرد.</string>
     <string name="backup_read_failed">خواندن فایل ممکن نشد. چیزی تغییر نکرد.</string>
+    <string name="settings_contact">تماس با ما</string>
+    <string name="contact_hint">مشکلی دیدید، پیشنهادی دارید یا می‌خواهید مستقیم با من در تماس باشید؟ ایمیل بزنید. اگر مشکل به اتصال آداپتور مربوط است، «ارسال لاگ خام آداپتور» را در بخش عیب‌یابی بزنید و فایل را هم به همین نشانی بفرستید.</string>
+    <string name="contact_email_send">ارسال ایمیل</string>
+    <string name="contact_email_copy">کپی نشانی</string>
+    <string name="contact_mail_subject">دیاگ باز خودرو: گزارش مشکل یا تماس</string>
+    <string name="contact_no_mail_app">برنامه‌ی ایمیلی پیدا نشد. نشانی را کپی کنید.</string>
+    <string name="contact_copied">نشانی ایمیل کپی شد</string>
     <string name="settings_offline">همه چیز فقط روی همین گوشی ذخیره می‌شود و بدون اینترنت کار می‌کند.</string>
 
     <!-- Reminder notification -->
