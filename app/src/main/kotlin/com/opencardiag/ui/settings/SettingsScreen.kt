@@ -32,12 +32,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.opencardiag.R
 import com.opencardiag.data.AppLanguage
@@ -76,6 +79,7 @@ fun SettingsContent(
             RemindersSection(state.remindersEnabled, notificationsBlocked, actions)
             CurrencySection(state.currency, onCurrency = { onEvent(SettingsEvent.SetCurrency(it)) })
             BackupSection(state.busy, actions)
+            ContactSection(actions)
             Text(
                 stringResource(R.string.settings_offline),
                 style = MaterialTheme.typography.bodySmall,
@@ -258,6 +262,29 @@ private fun BackupSection(
             OutlinedButton(onClick = actions.onImport, enabled = !busy) { Text(stringResource(R.string.backup_import)) }
         }
         if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ContactSection(actions: SettingsActions) {
+    SettingsCard(stringResource(R.string.settings_contact)) {
+        Text(
+            stringResource(R.string.contact_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // An address is always left-to-right, whatever the app language.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                Contact.EMAIL,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(top = Spacing.xs)) {
+            Button(onClick = actions.onEmail) { Text(stringResource(R.string.contact_email_send)) }
+            OutlinedButton(onClick = actions.onCopyEmail) { Text(stringResource(R.string.contact_email_copy)) }
+        }
     }
 }
 

@@ -17,8 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +28,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,12 +43,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.opencardiag.R
-import com.opencardiag.core.obd.vehicle.IranianEcuCatalog
 import com.opencardiag.data.AdapterAvailability
 import com.opencardiag.data.AdapterInfo
 import com.opencardiag.data.ConnectionSource
 import com.opencardiag.data.LocalNetworkAccess
 import com.opencardiag.data.WifiEndpoint
+import com.opencardiag.ui.car.CarCard
+import com.opencardiag.ui.car.CarPickerDialog
 import com.opencardiag.ui.theme.OcdTheme
 import com.opencardiag.ui.theme.Spacing
 
@@ -89,7 +87,21 @@ fun ConnectContent(
                 }
             }
             DemoCard(enabled = !state.isBusy, onClick = { onEvent(MainEvent.Connect(ConnectionSource.Demo)) })
-            EcuChooser(state.ecuProfileId, enabled = !state.isBusy, onSelect = { onEvent(MainEvent.SelectEcu(it)) })
+            var picking by rememberSaveable { mutableStateOf(false) }
+            CarCard(state.car, state.ecuProfileId, enabled = !state.isBusy, onChange = { picking = true })
+            if (picking) {
+                CarPickerDialog(
+                    onDismiss = { picking = false },
+                    onAuto = {
+                        onEvent(MainEvent.SelectCar(null))
+                        picking = false
+                    },
+                    onPick = {
+                        onEvent(MainEvent.SelectCar(it))
+                        picking = false
+                    },
+                )
+            }
             AdapterSection(state, onEvent, onRequestPermission)
             WifiCard(enabled = !state.isBusy, permissionDenied = localNetworkDenied, onConnect = onConnectWifi)
             TextButton(onClick = onShowPortGuide) {
@@ -195,57 +207,6 @@ private fun DemoCard(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun EcuChooser(
-    selectedId: String?,
-    enabled: Boolean,
-    onSelect: (String?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val selected = selectedId?.let(IranianEcuCatalog::byId)
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.ecu_choice_label), style = MaterialTheme.typography.titleMedium)
-        Box {
-            OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-                Text(selected?.ecuName ?: stringResource(R.string.ecu_choice_auto))
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.ecu_choice_auto)) },
-                    onClick = {
-                        onSelect(null)
-                        expanded = false
-                    },
-                )
-                IranianEcuCatalog.profiles.forEach { profile ->
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(profile.ecuName)
-                                Text(
-                                    stringResource(Labels.ecuVehicles(profile.id)),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        },
-                        onClick = {
-                            onSelect(profile.id)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
-        Text(
-            stringResource(R.string.ecu_choice_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

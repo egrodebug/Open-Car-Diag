@@ -9,4 +9,6 @@ data class SettingsActions(
     val onOpenNotificationSettings: () -> Unit = {},
     val onExport: () -> Unit = {},
     val onImport: () -> Unit = {},
+    val onEmail: () -> Unit = {},
+    val onCopyEmail: () -> Unit = {},
 )

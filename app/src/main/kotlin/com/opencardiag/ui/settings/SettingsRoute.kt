@@ -1,6 +1,9 @@
 package com.opencardiag.ui.settings
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,6 +39,10 @@ fun SettingsRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val language = remember(context) { LanguageSettings.get(context) }
+    val scope = rememberCoroutineScope()
+    val mailSubject = stringResource(R.string.contact_mail_subject)
+    val noMailApp = stringResource(R.string.contact_no_mail_app)
+    val copied = stringResource(R.string.contact_copied)
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME)) { uri ->
             if (uri != null) viewModel.onEvent(SettingsEvent.Export(uri.toString()))
@@ -63,6 +70,22 @@ fun SettingsRoute(
                 // ISO date: ASCII digits whatever the app language, so the name sorts and travels well.
                 onExport = { exportLauncher.launch("open-car-diag-backup-${LocalDate.now()}.json") },
                 onImport = { importLauncher.launch(arrayOf(BACKUP_MIME, "text/plain", "application/octet-stream")) },
+                onEmail = {
+                    try {
+                        context.startActivity(Contact.mailIntent(mailSubject, Contact.mailBody(context)))
+                    } catch (ignored: ActivityNotFoundException) {
+                        scope.launch { snackbarHostState.showSnackbar(noMailApp) }
+                    }
+                },
+                onCopyEmail = {
+                    context
+                        .getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText(mailSubject, Contact.EMAIL))
+                    // Android 13+ confirms a copy itself; older versions show nothing.
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        scope.launch { snackbarHostState.showSnackbar(copied) }
+                    }
+                },
             ),
         modifier = modifier,
     )
