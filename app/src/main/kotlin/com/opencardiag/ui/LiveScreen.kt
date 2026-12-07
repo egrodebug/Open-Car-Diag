@@ -17,16 +17,20 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -107,6 +111,8 @@ private fun LiveTile(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val value = item.value?.let { Labels.formatValue(it, item.unit, locale) } ?: stringResource(R.string.value_unknown)
+    val status = NormalRanges.status(item.key, item.value)
+    val abnormal = status != RangeStatus.NORMAL
     // One merged node so TalkBack reads "label, value unit" together, then offers "show chart".
     Card(
         modifier =
@@ -117,36 +123,68 @@ private fun LiveTile(
                     role = Role.Button,
                     onClick = onClick,
                 ).semantics(mergeDescendants = true) {},
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors =
+            if (abnormal) {
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            } else {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+            },
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
+            val secondary = if (abnormal) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant
             Text(
                 stringResource(Labels.pid(item.key)),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = secondary,
             )
-            // Values glow in the brand turquoise, like an instrument cluster; a missing value stays neutral.
+            // Values glow in the brand turquoise, like an instrument cluster; out of range they turn red; a missing
+            // value stays neutral.
             Text(
                 value,
                 style = LiveValueStyle,
                 color =
-                    if (item.value ==
-                        null
-                    ) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.primary
+                    when {
+                        item.value == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                        abnormal -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.primary
                     },
             )
             Text(
                 stringResource(Labels.unit(item.unit)),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = secondary,
             )
+            // Never color alone: an icon and words say the value is out of range. The line is always laid out, and
+            // only hidden in range, so every tile keeps the same height and the grid rows stay aligned.
+            OutOfRange(status)
         }
+    }
+}
+
+@Composable
+private fun OutOfRange(status: RangeStatus) {
+    val hidden = status == RangeStatus.NORMAL
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = if (hidden) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_warning),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(ButtonDefaults.IconSize),
+        )
+        Text(
+            stringResource(if (status == RangeStatus.HIGH) R.string.live_high else R.string.live_low),
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }
 
@@ -161,9 +199,10 @@ private fun LivePreview() {
                     LiveItem("engine_rpm", "rpm", 820.0),
                     LiveItem("coolant_temp", "°C", 88.0),
                     LiveItem("module_voltage", "V", 14.1),
+                    LiveItem("ltft_b1", "%", 12.5),
                     LiveItem("vehicle_speed", "km/h", null),
                 ),
-            supportedCount = 4,
+            supportedCount = 5,
             onEvent = {},
         )
     }

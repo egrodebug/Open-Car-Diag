@@ -17,6 +17,8 @@ import com.opencardiag.data.TransportFactory
 import com.opencardiag.data.WifiEndpoint
 import com.opencardiag.report.DiagnosticReport
 import com.opencardiag.report.ReportStore
+import com.opencardiag.ui.car.CarChoice
+import com.opencardiag.ui.car.YearBand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -558,6 +560,41 @@ class MainViewModelTest {
                         LinkKind.BLUETOOTH,
                     ),
                 )
+        }
+
+    @Test
+    fun `a picked car replaces a chosen ECU profile and the other way round`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(FakeTransportFactory())
+            val corolla = CarChoice("toyota", "corolla", YearBand.FROM_2008)
+
+            viewModel.onEvent(MainEvent.SelectEcu("ezu"))
+            viewModel.onEvent(MainEvent.SelectCar(corolla))
+            assertThat(viewModel.uiState.value.car).isEqualTo(corolla)
+            assertThat(viewModel.uiState.value.ecuProfileId).isNull()
+
+            viewModel.onEvent(MainEvent.SelectEcu("ezu"))
+            assertThat(viewModel.uiState.value.car).isNull()
+            assertThat(viewModel.uiState.value.ecuProfileId).isEqualTo("ezu")
+
+            viewModel.onEvent(MainEvent.SelectCar(null))
+            assertThat(viewModel.uiState.value.car).isNull()
+            assertThat(viewModel.uiState.value.ecuProfileId).isNull()
+        }
+
+    @Test
+    fun `an Iranian car with a named ECU tries that ECU first`() =
+        runTest(dispatcher) {
+            val factory = FakeTransportFactory()
+            val viewModel = viewModel(factory)
+            viewModel.onEvent(MainEvent.SelectCar(CarChoice("ikco", "dena", ecuProfileId = "ezu")))
+            assertThat(viewModel.uiState.value.ecuProfileId).isEqualTo("ezu")
+
+            viewModel.onEvent(MainEvent.Connect(ConnectionSource.Bluetooth(FakeTransportFactory.ADAPTER)))
+            advanceUntilIdle()
+
+            val sent = factory.opened.single().sentCommands
+            assertThat(sent.first { it.startsWith("ATSP") }).isEqualTo("ATSP6")
         }
 }
 

@@ -119,6 +119,9 @@ private val DarkStatus = StatusColors(okContainer = Color(0xFF1E5128), onOkConta
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 
+/** Brand logos keep their own colors, so they always sit on white, in the dark theme too. */
+val LogoBackground = Color(0xFFFFFFFF)
+
 /** Soft, generous corners: cards read as instrument panels rather than paper. */
 private val OcdShapes =
     Shapes(

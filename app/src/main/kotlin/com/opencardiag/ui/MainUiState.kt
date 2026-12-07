@@ -5,6 +5,7 @@ import com.opencardiag.core.obd.obd.FreezeFrame
 import com.opencardiag.core.obd.obd.MonitorReadiness
 import com.opencardiag.data.AdapterAvailability
 import com.opencardiag.data.ConnectionSource
+import com.opencardiag.ui.car.CarChoice
 
 enum class ConnectStep { ADAPTER, INIT, SEARCH }
 
@@ -90,6 +91,8 @@ enum class UserMessage { CODES_CLEARED, CLEAR_FAILED, CLEAR_NOT_SUPPORTED, SAVE_
 data class MainUiState(
     val availability: AdapterAvailability,
     val ecuProfileId: String? = null,
+    /** The car the user named in the picker; null = detect automatically. */
+    val car: CarChoice? = null,
     val connection: ConnectionUi = ConnectionUi.Disconnected,
     val tab: MainTab = MainTab.LIVE,
     val live: List<LiveItem> = emptyList(),
@@ -106,6 +109,9 @@ data class MainUiState(
     val share: ShareRequest? = null,
 ) {
     val isBusy: Boolean get() = connection is ConnectionUi.Connecting
+
+    /** The picked car; its ECU profile, if any, replaces the chosen one. */
+    fun withCar(choice: CarChoice?): MainUiState = copy(car = choice, ecuProfileId = choice?.ecuProfileId)
 }
 
 sealed interface MainEvent {
@@ -113,6 +119,11 @@ sealed interface MainEvent {
 
     data class SelectEcu(
         val profileId: String?,
+    ) : MainEvent
+
+    /** A car from the picker; null = detect automatically. Its ECU profile, if any, replaces the chosen one. */
+    data class SelectCar(
+        val choice: CarChoice?,
     ) : MainEvent
 
     data class Connect(

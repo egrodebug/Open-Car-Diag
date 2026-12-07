@@ -82,7 +82,8 @@ class MainViewModel(
     fun onEvent(event: MainEvent) {
         when (event) {
             MainEvent.RefreshAdapters -> state.update { it.copy(availability = transportFactory.availability()) }
-            is MainEvent.SelectEcu -> state.update { it.copy(ecuProfileId = event.profileId) }
+            is MainEvent.SelectEcu -> state.update { it.copy(ecuProfileId = event.profileId, car = null) }
+            is MainEvent.SelectCar -> state.update { it.withCar(event.choice) }
             is MainEvent.Connect -> connect(event.source)
             MainEvent.Retry -> lastSource?.let(::connect)
             MainEvent.Disconnect -> disconnect()

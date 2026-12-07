@@ -40,7 +40,8 @@ class DemoVehicle {
 
             cmd == "0106" -> hex(0x06, 128 + 3 + wobble(4))
 
-            cmd == "0107" -> hex(0x07, 128 - 4)
+            // Long-term fuel trim +12.5 %: running lean, so the demo shows an out-of-range value.
+            cmd == "0107" -> hex(0x07, 128 + 16)
 
             cmd == "010B" -> hex(0x0B, 35 + wobble(5))
 
