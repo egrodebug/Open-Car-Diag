@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <!-- Repository cover / social preview for Open-Car-Diag. Colours follow the launcher icon: deep turquoise and saffron. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#003A36"/>
+      <stop offset="0.55" stop-color="#00504A"/>
+      <stop offset="1" stop-color="#0B1215"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#2FD6C3" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#2FD6C3" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121D1F"/>
+      <stop offset="1" stop-color="#0E1618"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="phoneClip"><rect x="836" y="62" width="300" height="560" rx="34"/></clipPath>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <!-- Large faint gauge arc behind the phone -->
+  <path d="M700 560 A290 290 0 1 1 1260 560" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="22" stroke-linecap="round"/>
+  <path d="M700 560 A290 290 0 0 1 870 300" fill="none" stroke="#FFB95C" stroke-opacity="0.18" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- Logo: the app's gauge icon -->
+  <g transform="translate(80 92)">
+    <rect width="88" height="88" rx="24" fill="#00504A" stroke="#FFFFFF" stroke-opacity="0.18"/>
+    <g transform="translate(-10 -10) scale(1)">
+      <path d="M30 66 A26 26 0 1 1 78 66" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <path d="M54 62 L68 44" stroke="#FFB95C" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="54" cy="62" r="5" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <text x="188" y="128" fill="#9FE6DC" font-size="18" font-weight="600" letter-spacing="3">OPEN SOURCE · ANDROID</text>
+  <text x="188" y="160" fill="#FFFFFF" fill-opacity="0.7" font-size="17">Kotlin · Jetpack Compose · Material 3</text>
+
+  <!-- Title -->
+  <text x="78" y="272" fill="#FFFFFF" font-size="76" font-weight="700" letter-spacing="-1.5">Open-Car-Diag</text>
+  <text x="80" y="326" fill="#E6F4F1" font-size="30" font-weight="400">Car diagnostics and service manager</text>
+  <text x="80" y="364" fill="#E6F4F1" font-size="30" font-weight="400">for any OBD-II car, built for Iranian cars.</text>
+
+  <!-- Feature chips -->
+  <g font-size="18" font-weight="600" fill="#FFFFFF">
+    <g transform="translate(80 412)">
+      <rect width="148" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.22"/>
+      <circle cx="24" cy="22" r="5" fill="#FFB95C"/>
+      <text x="40" y="28">Live data</text>
+    </g>
+    <g transform="translate(240 412)">
+      <rect width="180" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.22"/>
+      <circle cx="24" cy="22" r="5" fill="#FFB95C"/>
+      <text x="40" y="28">Trouble codes</text>
+    </g>
+    <g transform="translate(432 412)">
+      <rect width="196" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.22"/>
+      <circle cx="24" cy="22" r="5" fill="#FFB95C"/>
+      <text x="40" y="28">Service reminders</text>
+    </g>
+    <g transform="translate(80 468)">
+      <rect width="208" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.22"/>
+      <circle cx="24" cy="22" r="5" fill="#FFB95C"/>
+      <text x="40" y="28">Bluetooth &amp; Wi-Fi</text>
+    </g>
+    <g transform="translate(300 468)">
+      <rect width="146" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.22"/>
+      <circle cx="24" cy="22" r="5" fill="#FFB95C"/>
+      <text x="40" y="28">PDF report</text>
+    </g>
+    <g transform="translate(458 468)">
+      <rect width="170" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.22"/>
+      <circle cx="24" cy="22" r="5" fill="#FFB95C"/>
+      <text x="40" y="28">100% offline</text>
+    </g>
+  </g>
+
+  <text x="80" y="572" fill="#FFFFFF" fill-opacity="0.55" font-size="17">ELM327 adapter  ·  Android 8.0+  ·  English and Persian  ·  MIT licence</text>
+
+  <!-- Phone mockup -->
+  <g filter="url(#shadow)">
+    <rect x="824" y="50" width="324" height="584" rx="44" fill="#1B2426" stroke="#3A4A4D" stroke-width="2"/>
+  </g>
+  <g clip-path="url(#phoneClip)">
+    <rect x="836" y="62" width="300" height="560" fill="url(#screen)"/>
+
+    <!-- Status: connected -->
+    <rect x="836" y="62" width="300" height="86" fill="#16302D"/>
+    <circle cx="866" cy="104" r="7" fill="#5EDC9A"/>
+    <text x="884" y="98" fill="#FFFFFF" font-size="15" font-weight="600">Connected</text>
+    <text x="884" y="118" fill="#FFFFFF" fill-opacity="0.6" font-size="12">ISO 15765-4 CAN · ELM327</text>
+    <rect x="1072" y="90" width="48" height="28" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.35"/>
+    <path d="M1090 104 h12 M1096 98 v12" stroke="#FFFFFF" stroke-opacity="0" />
+    <text x="1096" y="109" fill="#FFFFFF" fill-opacity="0.75" font-size="12" text-anchor="middle">Live</text>
+
+    <!-- Tiles -->
+    <g font-size="12" fill="#FFFFFF">
+      <!-- RPM -->
+      <rect x="850" y="162" width="132" height="116" rx="16" fill="#1E2B2D"/>
+      <text x="864" y="186" fill-opacity="0.7">Engine speed</text>
+      <text x="864" y="232" fill="#7FE3D4" font-size="34" font-weight="600">812</text>
+      <text x="864" y="260" fill-opacity="0.6">rpm</text>
+      <!-- Coolant -->
+      <rect x="990" y="162" width="132" height="116" rx="16" fill="#1E2B2D"/>
+      <text x="1004" y="186" fill-opacity="0.7">Coolant temp</text>
+      <text x="1004" y="232" fill="#7FE3D4" font-size="34" font-weight="600">90</text>
+      <text x="1004" y="260" fill-opacity="0.6">°C</text>
+      <!-- Voltage -->
+      <rect x="850" y="290" width="132" height="116" rx="16" fill="#1E2B2D"/>
+      <text x="864" y="314" fill-opacity="0.7">Module voltage</text>
+      <text x="864" y="360" fill="#7FE3D4" font-size="34" font-weight="600">14.1</text>
+      <text x="864" y="388" fill-opacity="0.6">V</text>
+      <!-- Long-term fuel trim: out of range -->
+      <rect x="990" y="290" width="132" height="116" rx="16" fill="#5C1D1D" stroke="#FFB4AB" stroke-opacity="0.55"/>
+      <text x="1004" y="314" fill="#FFDAD6">Long-term trim</text>
+      <text x="1004" y="360" fill="#FFB4AB" font-size="34" font-weight="600">+12.5</text>
+      <text x="1004" y="378" fill="#FFDAD6" fill-opacity="0.8">%</text>
+      <path d="M1004 397 l6 -11 l6 11 z" fill="#FFB4AB"/>
+      <text x="1022" y="396" fill="#FFDAD6" font-size="11">Above normal</text>
+      <!-- Speed chart tile -->
+      <rect x="850" y="418" width="272" height="116" rx="16" fill="#1E2B2D"/>
+      <text x="864" y="442" fill-opacity="0.7">Engine load</text>
+      <text x="1108" y="442" fill="#7FE3D4" font-size="14" font-weight="600" text-anchor="end">34 %</text>
+      <polyline points="864,514 888,500 910,506 934,482 958,490 982,470 1006,478 1030,458 1054,466 1078,452 1108,460" fill="none" stroke="#7FE3D4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M864 514 L888 500 L910 506 L934 482 L958 490 L982 470 L1006 478 L1030 458 L1054 466 L1078 452 L1108 460 L1108 522 L864 522 Z" fill="#7FE3D4" fill-opacity="0.1"/>
+    </g>
+
+    <!-- Bottom navigation -->
+    <rect x="836" y="552" width="300" height="70" fill="#162022"/>
+    <rect x="862" y="566" width="64" height="30" rx="15" fill="#2C4A46"/>
+    <g fill="#FFFFFF">
+      <rect x="882" y="573" width="10" height="16" rx="2"/><rect x="896" y="573" width="10" height="7" rx="2"/><rect x="896" y="582" width="10" height="7" rx="2"/>
+    </g>
+    <text x="894" y="612" fill="#FFFFFF" font-size="11" text-anchor="middle">Diagnostics</text>
+    <circle cx="986" cy="581" r="9" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/>
+    <text x="986" y="612" fill="#FFFFFF" fill-opacity="0.6" font-size="11" text-anchor="middle">Services</text>
+    <circle cx="1078" cy="581" r="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3" stroke-dasharray="4 2.3"/>
+    <text x="1078" y="612" fill="#FFFFFF" fill-opacity="0.6" font-size="11" text-anchor="middle">Settings</text>
+  </g>
+  <rect x="946" y="70" width="80" height="6" rx="3" fill="#0B1215" fill-opacity="0.8"/>
+</svg>

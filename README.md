@@ -1,103 +1,100 @@
+<p align="center">
+  <img src="docs/cover.png" alt="Open-Car-Diag: OBD-II diagnostics and service manager for Android" width="100%">
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.fa.md">فارسی</a>
+</p>
+
+<p align="center">
+  <img alt="Platform: Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Kotlin 2.5" src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white">
+  <img alt="Jetpack Compose and Material 3" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
+  <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue">
+  <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange">
+</p>
+
 # Open-Car-Diag
 
-An open-source Android app for car diagnostics over OBD-II, using a Bluetooth or Wi-Fi ELM327-compatible adapter, with a service manager that reminds you when oil, filters, brake pads, insurance and other services are due. It is built first for Iranian cars (Iran Khodro, SAIPA, Pars Khodro and others), so Persian (right-to-left, Jalali calendar) is the default language; English is also included.
+**Open-Car-Diag** is a free, open-source Android app that turns a low-cost ELM327 adapter into a practical car diagnostic tool. It reads live engine data and trouble codes over OBD-II, checks inspection readiness, produces a shareable PDF report, and keeps track of your car's maintenance schedule.
 
-> **Status: early development (v0.1.0).** It works against the built-in demo vehicle and a simulated Wi-Fi adapter, and has been tested on an emulator. It has **not** yet been tested with a real adapter or a real car.
+It is designed first for **Iranian cars** (Iran Khodro, SAIPA and others), with a catalog of their engine ECUs and a protocol search tuned for them, and it works with any OBD-II compliant vehicle. Persian (right-to-left, Jalali calendar) is the default language, and English is fully supported.
 
-The app has three sections: **Diagnostics**, **Services** and **Settings**.
+The app runs **entirely offline**: no account, no server, no tracking.
+
+> [!IMPORTANT]
+> **Early development (v0.1.0).** The app has been tested against the built-in demo vehicle and a simulated Wi-Fi adapter on an emulator. It has **not** yet been tested with a real adapter in a real car. Traffic logs from real vehicles are very welcome; see [Contributing](#contributing).
+
+## Contents
+
+- [Features](#features)
+- [Safety](#safety)
+- [Getting started](#getting-started)
+- [Permissions and privacy](#permissions-and-privacy)
+- [Architecture](#architecture)
+- [Contributing](#contributing)
+- [Licence and credits](#licence-and-credits)
 
 ## Features
 
 ### Diagnostics
 
-- **Connection**
-  - Connects to a paired Bluetooth Classic (SPP) ELM327 adapter.
-  - Connects to a **Wi-Fi ELM327** adapter over TCP (default `192.168.0.10:35000`, editable). The socket is bound to the adapter's Wi-Fi network, which has no internet, so the phone doesn't route around it.
-  - Has a demo vehicle, so the app can be tried without a car.
-  - Can start from a chosen ECU profile (Bosch M7.9.7, Siemens C1x/CR3, Bosch ME7.4.4/ME7.4.9/ME17, Sagem S2000/SL96, Valeo J34P/J35, …). Otherwise it falls back to a protocol search order tuned for Iranian cars.
-- **Live data**
-  - Dashboard of the values the car reports: RPM, speed, coolant temperature, voltage, load, throttle, fuel trims, MAF, O₂ sensor and more.
-  - Tap a tile for a live chart.
-  - Choose which tiles are shown and in what order.
-  - Only visible values are polled, which matters on slow K-Line links.
-- **Trouble codes**
-  - Reads stored and pending DTCs, the MIL status and the VIN. Codes come with Persian descriptions.
-  - **Freeze frame** (mode 02): the engine conditions the ECU saved when the fault was set.
-  - Clearing codes asks for explicit confirmation first.
-- **Inspection readiness**
-  - Shows which emission readiness monitors (catalyst, O₂ sensor, EVAP, EGR and others) are complete, so you know whether the car is ready for a technical inspection, for example after codes were cleared.
-- **Diagnostic report (PDF)**
-  - A shareable PDF with the vehicle, protocol, VIN, MIL status, stored and pending codes with descriptions, readiness and the freeze frame. It contains the full VIN, so share it only with people you trust.
-- **Raw adapter log**
-  - Records every command and answer with timings, including timeouts and late answers.
-  - Can be shared as a text file for bug reports.
-  - VIN answers are masked down to the manufacturer prefix (WMI). The adapter's name and address are never written, and nothing goes to Logcat.
-- **OBD port location guide.**
+| | |
+|---|---|
+| **Connection** | Bluetooth Classic (SPP) and **Wi-Fi** ELM327 adapters, plus a built-in **demo vehicle** to try the app without a car. The Wi-Fi socket is bound to the adapter's network, so the phone does not route around it. |
+| **Car picker** | Choose your car visually: brand logos, model photos and model year. For foreign brands the app explains how likely OBD-II support is for that year; for Iranian cars you choose the engine ECU (Bosch, Siemens, Sagem, Valeo, …), each marked with how reliable its catalog entry is. Choosing "not sure" lets the app detect everything automatically. |
+| **Live data** | A dashboard of the values the car reports: RPM, speed, coolant and intake temperature, voltage, load, throttle, fuel trims, MAF, O₂ sensor and more. **Values outside their normal range are highlighted in red** with an icon and a written warning, never by colour alone. Tap a tile for a live chart; choose which tiles appear and in what order. Only visible values are polled, which keeps slow K-Line links responsive. |
+| **Trouble codes** | Stored and pending DTCs with plain-language descriptions in Persian and English, the check-engine (MIL) status, VIN and **freeze frame** data. Clearing codes always requires explicit confirmation. |
+| **Inspection readiness** | Shows which emission monitors (catalyst, O₂ sensor, EVAP, EGR, …) are complete, so you know whether the car is ready for a technical inspection. |
+| **PDF report** | A shareable report with the vehicle, protocol, VIN, MIL status, codes, readiness and freeze frame. |
+| **Raw adapter log** | Every command and answer with timings, shareable as a text file for bug reports. The VIN is masked and the adapter's name and address are never recorded. |
 
-### Services (car maintenance)
+### Service manager
 
-- **Unlimited cars**, each with name, model, year, plate and odometer.
-- **17 service types with illustrations**: engine oil, oil filter, air filter, cabin filter, fuel filter, spark plugs, brake pads, brake fluid, coolant, transmission oil, timing belt, tires, battery, wipers, technical inspection, insurance, plus custom services. Each new car gets a plan with typical intervals, and every interval can be edited or paused.
-- **Next service calculated automatically**, by km, by date, or whichever comes first. Until there's enough odometer history the app uses your estimate of km per month; once your readings span two weeks it uses how much you actually drive.
-- **Status at a glance**: on track, due soon or overdue, each shown with an icon and text, never colour alone. Overdue critical services (brakes, timing belt, insurance and so on) are shown in a banner at the top.
-- **Service history** with date, odometer, cost, shop and notes, plus total spending. Odometer values that contradict earlier readings are rejected.
-- **Smart reminders**: a daily check on the phone, at 9:00, with no internet. You get one notification when a service becomes due soon and one when it is overdue, never a daily repeat. Tapping it opens Services.
-- **Jalali dates** in Persian; Gregorian in English.
+- **Unlimited cars**, each with its own name, model, year, plate and odometer.
+- **17 illustrated service types**: engine oil and filters, spark plugs, brake pads and fluid, coolant, transmission oil, timing belt, tyres, battery, wipers, technical inspection, insurance, and custom services. Every interval can be edited or paused.
+- **Automatic due dates** by distance, by date, or whichever comes first, based on how much you actually drive.
+- **Clear status** (on track, due soon, overdue) with icons and text, and a banner for overdue critical items such as brakes, timing belt and insurance.
+- **Full history** with date, odometer, cost, workshop and notes, plus total spending.
+- **Offline reminders**: one notification when a service becomes due soon and one when it is overdue, never a daily repeat.
 
-### Settings
+### Personalisation
 
-- **Appearance:** light, dark or follow the phone; five colour palettes (Turquoise, Lapis, Pomegranate, Pistachio, and the wallpaper's colours on Android 12+). Every palette is unit-tested for WCAG AA contrast.
-- **Language:** phone language, Persian or English.
-- **Currency** label shown next to costs (Toman by default).
-- **Backup and restore:** saves every car, plan and record to a JSON file you pick with the system file picker, to move data to another phone. Restoring asks for confirmation, checks the whole file first, and changes nothing if the file is damaged or from a newer version.
-- **Reminders** on or off.
-
-### General
-
-- **Fully offline.** No account and no server. Garage data stays in the app's private storage and is written atomically, so a crash can't corrupt it.
-- Landscape and tablet layouts with a navigation rail.
+- Light, dark or system theme, and five colour palettes (including the wallpaper colours on Android 12+). Every palette is tested for WCAG AA contrast.
+- Persian or English, with Jalali or Gregorian dates.
+- Backup and restore of all garage data to a JSON file, validated before anything is changed.
+- Phone and tablet layouts, portrait and landscape.
 
 ## Safety
 
-- The app is **read-only by default**. The only write action is clearing trouble codes, and it needs explicit confirmation.
-- **Do not use the app while driving.** Have a passenger operate it, or use it while parked.
-- Service intervals are typical defaults. Check your car's owner's manual and adjust them.
+- The app is **read-only by default**. The only write action, clearing trouble codes, requires explicit confirmation.
+- **Do not operate the app while driving.** Use it while parked, or let a passenger operate it.
+- Normal ranges and service intervals are general guidelines. Always follow your vehicle's owner's manual.
 
-## Project structure
+## Getting started
 
-| Module | What it contains |
-|---|---|
-| `core/obd` | Pure Kotlin/JVM:<br>• ELM327 session (serialized commands, timeouts, resync)<br>• OBD-II PID and DTC decoding, freeze frame<br>• Iranian ECU catalog<br>• demo vehicle<br>• raw traffic log |
-| `app` | Android app with Jetpack Compose and Material 3:<br>• connect, live-data, trouble-code and readiness screens; PDF report<br>• Bluetooth and Wi-Fi (TCP) transports<br>• garage: service plans, scheduler, history, backup (`garage/`)<br>• services and settings screens; colour palettes<br>• daily reminder worker and notification (`reminders/`)<br>• DataStore settings; log sharing through a FileProvider |
-| `features/` | Research notes (in Persian): diagnostic features, vehicles, ECUs and protocols for Iranian cars, roadmap and sources |
-| `config/detekt` | Static analysis configuration |
+### Requirements
 
-## Tech stack
+- An Android phone or tablet running **Android 8.0** or newer.
+- An **ELM327-compatible** OBD-II adapter (Bluetooth Classic or Wi-Fi). Bluetooth adapters must be paired in the phone's settings first.
 
-- **Language and build:** Kotlin 2.5, Gradle Kotlin DSL with a version catalog, AGP 9.5.
-- **UI:** Jetpack Compose (BOM) and Material 3.
-- **Concurrency and storage:** Coroutines and Flow; DataStore for settings; kotlinx-serialization JSON for the garage; WorkManager for reminders.
-- **Android versions:** minSdk 26 (Android 8.0), targetSdk 37.
-- **Tests:** JUnit, Truth, kotlinx-coroutines-test.
-- **Quality:** Spotless (ktlint), detekt, Android Lint.
+### Build from source
 
-## Building
-
-You need JDK 17+; Android Studio's bundled JBR works. You also need the Android SDK.
+You need JDK 17 or newer (the JBR bundled with Android Studio works) and the Android SDK.
 
 ```powershell
 ./gradlew :app:assembleDebug
 ```
 
-To install on a connected device or emulator:
+Install on a connected device or emulator:
 
 ```powershell
 ./gradlew :app:installDebug
 ```
 
-## Checks
+### Quality checks
 
-All of these must pass before a change is done, and Lint must report zero findings:
+Every change must pass all of the following, with zero Lint findings:
 
 ```powershell
 ./gradlew spotlessCheck detekt lint testDebugUnitTest :core:obd:test
@@ -105,25 +102,40 @@ All of these must pass before a change is done, and Lint must report zero findin
 
 Run `./gradlew spotlessApply` to fix formatting.
 
-## Permissions
+## Permissions and privacy
 
-| Permission | Why | When it is asked |
+| Permission | Purpose | When it is requested |
 |---|---|---|
 | `BLUETOOTH_CONNECT` (Android 12+), `BLUETOOTH` (Android 11 and older) | Connect to an already-paired adapter | When you connect over Bluetooth |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Open a TCP socket to a Wi-Fi adapter on its own network; nothing is sent anywhere else | Granted at install |
-| `ACCESS_LOCAL_NETWORK` (Android 17+) | Reach the Wi-Fi adapter, which is a device on the local network | When you tap Connect on the Wi-Fi card |
-| `POST_NOTIFICATIONS` (Android 13+) | Service reminders | Only when you turn reminders on, after a short explanation. If you decline, reminders still show inside Services and the app links to the system settings. |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Open a connection to a Wi-Fi adapter on its own network; nothing is sent anywhere else | At install |
+| `ACCESS_LOCAL_NETWORK` (Android 17+) | Reach the Wi-Fi adapter on the local network | When you connect over Wi-Fi |
+| `POST_NOTIFICATIONS` (Android 13+) | Service reminders | Only when you turn reminders on |
 
-The app does not scan for devices and does not need location.
+The app does not scan for nearby devices, does not use location, and never sends data to a server. Garage data is stored privately on the device and written atomically, so a crash cannot corrupt it.
+
+## Architecture
+
+| Module | Contents |
+|---|---|
+| `core/obd` | Pure Kotlin/JVM: ELM327 session (serialised commands, timeouts, resynchronisation), OBD-II PID and DTC decoding, freeze frame, readiness, Iranian ECU catalog, demo vehicle, raw traffic log |
+| `app` | Android app built with Jetpack Compose and Material 3: diagnostics screens, car picker, PDF report, Bluetooth and Wi-Fi transports, service manager, reminders, settings |
+| `features/` | Research notes (in Persian) on diagnostic features, vehicles, ECUs and protocols used in Iranian cars |
+| `config/detekt` | Static analysis configuration |
+
+**Tech stack:** Kotlin 2.5 · Jetpack Compose (BOM) · Material 3 · Coroutines and Flow · DataStore · kotlinx-serialization · WorkManager · JUnit, Truth and kotlinx-coroutines-test · Spotless (ktlint), detekt and Android Lint · minSdk 26, targetSdk 37.
 
 ## Contributing
 
-- Keep commits small and focused.
-- Every bug fix should come with a regression test.
-- Protocol parsing should be table-tested.
-- Project conventions are in [CLAUDE.md](CLAUDE.md).
-- Real-car traffic logs are especially welcome: use **Share raw adapter log** in the app. They are the best way to confirm how each Iranian ECU behaves.
+Contributions are welcome. Please:
 
-## License
+- Keep commits small and focused, with an imperative subject line.
+- Add a regression test with every bug fix; protocol parsing is table-tested.
+- Follow the project conventions in [CLAUDE.md](CLAUDE.md).
 
-[MIT](LICENSE)
+**Real-car logs are the most valuable contribution.** In the app, use **Share raw adapter log** after connecting to your car and attach the file to an [issue](https://github.com/shahriarnat/Open-Car-Diag/issues), together with the car model, year and adapter type. These logs are how each Iranian ECU's behaviour gets confirmed.
+
+## Licence and credits
+
+The source code is released under the [MIT Licence](LICENSE).
+
+Car photos are from Wikimedia Commons and keep their original Creative Commons licences; brand logos are trademarks of their owners and are used only to identify vehicles. The full list of authors and licences is in [CREDITS.md](CREDITS.md).
